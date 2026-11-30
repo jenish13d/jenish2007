@@ -282,7 +282,7 @@ export default function SignupClient() {
           </p>
 
           <div style={{ marginTop: 16, display: "flex", justifyContent: "center" }}>
-            <PoweredByLumvik variant="compact" />
+            <PoweredByLumvik />
           </div>
         </div>
       </section>

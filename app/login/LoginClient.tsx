@@ -468,7 +468,7 @@ function LoginForm() {
           </p>
 
           <div className="mt-4 flex justify-center">
-            <PoweredByLumvik variant="compact" />
+            <PoweredByLumvik />
           </div>
         </div>
       </section>

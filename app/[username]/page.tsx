@@ -2948,7 +2948,7 @@ export default function CreatorPage() {
 
       <footer className="flex flex-col items-center gap-3 border-t border-[#34536A]/50 py-6 text-center">
         <p className="text-[10px] text-[#61758A]">ϟ StreamLounge</p>
-        <PoweredByLumvik variant="compact" />
+        <PoweredByLumvik />
       </footer>
     </main>
   );

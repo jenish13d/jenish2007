@@ -364,19 +364,17 @@ useEffect(() => {
             Sync your stream. Amplify every moment.
           </p>
 
-          <PoweredByLumvik />
-
           <div className="flex gap-5 text-sm text-white/50">
             <a href="#features" className="transition hover:text-white">Features</a>
             <a href="#faq" className="transition hover:text-white">FAQ</a>
             <Link href="/login" className="transition hover:text-white">Login</Link>
           </div>
         </div>
+        <div className="mx-auto max-w-7xl">
+          <PoweredByLumvik variant="footer" />
+        </div>
         <p className="mx-auto mt-7 max-w-7xl text-xs text-white/30">
-          © {new Date().getFullYear()} StreamLounge. All rights reserved. · Designed, built and powered by{" "}
-          <a href="https://lumvik-solutions.vercel.app" target="_blank" rel="noopener noreferrer" className="underline-offset-2 transition hover:text-white hover:underline">
-            Lumvik Solutions
-          </a>
+          © {new Date().getFullYear()} StreamLounge. All rights reserved.
         </p>
       </footer>
     </main>

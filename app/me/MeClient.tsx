@@ -9,6 +9,7 @@ import { STUDIO_CSS } from "@/app/component/studio/theme";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { loginUrl, resolveClientAuth } from "@/lib/supabase/client-auth";
 import LoadError from "@/app/component/LoadError";
+import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 type Points = { balance: number; points_per_redemption: number; redemption_value_paise: number; enabled: boolean };
 type Entry = { id: number; kind: string; points: number; note: string | null; created_at: string };
@@ -172,6 +173,9 @@ export default function MeClient() {
             </section>
           </>
         )}
+        <div className="mt-12 flex justify-center pb-6">
+          <PoweredByLumvik />
+        </div>
       </main>
     </div>
   );

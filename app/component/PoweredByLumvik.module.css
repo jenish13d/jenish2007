@@ -1,0 +1,241 @@
+/*
+ * Lumvik Solutions studio credit.
+ * Quiet by default, confident on hover — the way studios sign their work.
+ * Lumvik palette: paper #EEE8DE, ink #1B1C19. Serif wordmark.
+ */
+
+.serif {
+  font-family: Zodiak, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Mark: the Lumvik badger on a paper disc so it reads on dark UI. */
+.mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #eee8de;
+  box-shadow: 0 0 0 1px rgba(238, 232, 222, 0.18), 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mark img {
+  display: block;
+  width: 72%;
+  height: 72%;
+}
+
+/* ------------------------------------------------------------------ */
+/* footer — full studio band at the foot of the landing page          */
+/* ------------------------------------------------------------------ */
+
+.band {
+  position: relative;
+  margin-top: 2.25rem;
+  padding-top: 2rem;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+.band::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(238, 232, 222, 0.22) 20%,
+    rgba(238, 232, 222, 0.22) 80%,
+    transparent
+  );
+}
+@media (min-width: 900px) {
+  .band {
+    grid-template-columns: auto 1fr auto;
+    gap: 2.5rem;
+  }
+}
+
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: inherit;
+  text-decoration: none;
+}
+.signature:hover .mark {
+  transform: rotate(-8deg) scale(1.06);
+}
+.eyebrow {
+  display: block;
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(238, 232, 222, 0.5);
+}
+.wordmark {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: #f5f1ea;
+}
+
+.tagline {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: rgba(238, 232, 222, 0.55);
+}
+.tagline em {
+  font-family: Zodiak, "Iowan Old Style", Georgia, serif;
+  color: rgba(238, 232, 222, 0.85);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.primary,
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0 1.05rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.25s;
+}
+.primary {
+  background: #eee8de;
+  color: #1b1c19;
+}
+.primary:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+.ghost {
+  border: 1px solid rgba(238, 232, 222, 0.22);
+  color: rgba(238, 232, 222, 0.85);
+}
+.ghost:hover {
+  border-color: rgba(238, 232, 222, 0.6);
+  color: #ffffff;
+}
+.arrow {
+  transition: transform 0.25s;
+}
+.primary:hover .arrow,
+.ghost:hover .arrow {
+  transform: translate(2px, -2px);
+}
+
+/* ------------------------------------------------------------------ */
+/* credit — one refined line (public pages, auth, analytics)          */
+/* ------------------------------------------------------------------ */
+
+.credit {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  font-size: 0.75rem;
+  color: rgba(238, 232, 222, 0.55);
+}
+.creditLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(245, 241, 234, 0.92);
+  text-decoration: none;
+}
+.creditLink .serif {
+  font-size: 0.875rem;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s ease;
+}
+.creditLink:hover .serif {
+  background-size: 100% 1px;
+}
+.creditLink:hover .mark {
+  transform: rotate(-8deg);
+}
+.dot {
+  opacity: 0.4;
+}
+.workLink {
+  color: rgba(238, 232, 222, 0.7);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(238, 232, 222, 0.25);
+  padding-bottom: 1px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.workLink:hover {
+  color: #ffffff;
+  border-color: rgba(238, 232, 222, 0.7);
+}
+
+/* ------------------------------------------------------------------ */
+/* sidebar — compact signature card under the profile                 */
+/* ------------------------------------------------------------------ */
+
+.sidebar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(238, 232, 222, 0.08);
+  background: linear-gradient(135deg, rgba(238, 232, 222, 0.06), rgba(238, 232, 222, 0.015));
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.25s, background 0.25s;
+}
+.sidebar:hover {
+  border-color: rgba(238, 232, 222, 0.25);
+}
+.sidebar:hover .mark {
+  transform: rotate(-8deg) scale(1.05);
+}
+.sidebar .eyebrow {
+  font-size: 0.5625rem;
+  letter-spacing: 0.2em;
+}
+.sidebar .wordmark {
+  margin-top: 0.2rem;
+  font-size: 0.875rem;
+}
+.sidebarArrow {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: rgba(238, 232, 222, 0.45);
+  transition: transform 0.25s, color 0.25s;
+}
+.sidebar:hover .sidebarArrow {
+  color: #ffffff;
+  transform: translate(2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark,
+  .arrow,
+  .sidebarArrow,
+  .primary,
+  .creditLink .serif {
+    transition: none;
+  }
+}

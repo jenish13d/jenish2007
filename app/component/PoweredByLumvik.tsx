@@ -1,129 +1,98 @@
 /* eslint-disable @next/next/no-img-element */
-import type { CSSProperties } from "react";
+import styles from "./PoweredByLumvik.module.css";
 
 /**
- * "Powered by Lumvik Solutions" credit.
+ * Lumvik Solutions studio credit.
  *
- * Lumvik brand: warm off-white #EEE8DE, ink #111214/#1B1C19, serif wordmark.
- * The chip keeps Lumvik's own colours so it reads as Lumvik on every
- * StreamLounge surface without changing StreamLounge's theme.
+ *  - "footer":  full signature band for the landing page footer — mark,
+ *               wordmark, one-line studio statement, portfolio + contact links.
+ *  - "credit":  a single refined line ("Designed & engineered by Lumvik
+ *               Solutions · Our work") for public pages, auth and analytics.
+ *  - "sidebar": compact signature card for the dashboard sidebar.
  *
- * Variants
- *  - "pill":      logo + two-line label. Footers, sidebars.
- *  - "compact":   logo + single line. Under forms, tight spaces.
- *  - "watermark": small, semi-transparent, fixed bottom-right. OBS overlay.
- *                 Not clickable (OBS browser sources are not interactive).
+ * Every link opens in a new tab and carries UTM tags so Lumvik can see which
+ * enquiries came from StreamLounge.
  */
 
-export const LUMVIK_URL = "https://lumvik-solutions.vercel.app";
 export const LUMVIK_NAME = "Lumvik Solutions";
+const SITE = "https://lumvik-solutions.vercel.app";
+const utm = (content: string) =>
+  `utm_source=streamlounge&utm_medium=referral&utm_campaign=studio_credit&utm_content=${content}`;
+export const LUMVIK_URL = `${SITE}/?${utm("wordmark")}`;
+export const LUMVIK_WORK_URL = `${SITE}/work.html?${utm("portfolio")}`;
+export const LUMVIK_CONTACT_URL = `${SITE}/contact.html?${utm("start_project")}`;
 
-type Variant = "pill" | "compact" | "watermark";
+type Variant = "footer" | "credit" | "sidebar";
 
-const INK = "#1B1C19";
-const PAPER = "#EEE8DE";
-const SERIF = 'Zodiak, "Iowan Old Style", "Palatino Linotype", Georgia, serif';
-const SANS =
-  'Switzer, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+const ext = { target: "_blank", rel: "noopener" } as const;
 
-const base: CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  background: PAPER,
-  color: INK,
-  borderRadius: 999,
-  border: "1px solid rgba(17,18,20,0.12)",
-  boxShadow: "0 6px 20px rgba(0,0,0,0.25)",
-  textDecoration: "none",
-  lineHeight: 1,
-  whiteSpace: "nowrap",
-  fontFamily: SANS,
-};
+function Mark({ size }: { size: number }) {
+  return (
+    <span className={styles.mark} style={{ width: size, height: size }} aria-hidden="true">
+      <img src="/lumvik-logo.svg" alt="" width={size} height={size} />
+    </span>
+  );
+}
 
 export default function PoweredByLumvik({
-  variant = "pill",
+  variant = "credit",
   className,
-  style,
 }: {
   variant?: Variant;
   className?: string;
-  style?: CSSProperties;
 }) {
-  if (variant === "watermark") {
+  if (variant === "footer") {
     return (
-      <div
-        aria-label={`Powered by ${LUMVIK_NAME}`}
-        className={className}
-        style={{
-          ...base,
-          position: "fixed",
-          right: 14,
-          bottom: 12,
-          zIndex: 50,
-          gap: 6,
-          padding: "4px 10px 4px 5px",
-          opacity: 0.82,
-          pointerEvents: "none",
-          ...style,
-        }}
-      >
-        <img src="/lumvik-logo.svg" alt="" width={16} height={16} />
-        <span style={{ fontSize: 10, letterSpacing: "0.02em" }}>
-          Powered by{" "}
-          <strong style={{ fontFamily: SERIF, fontWeight: 600 }}>
-            {LUMVIK_NAME}
-          </strong>
-        </span>
+      <div className={[styles.band, className].filter(Boolean).join(" ")}>
+        <a href={LUMVIK_URL} {...ext} className={styles.signature} aria-label={`Designed and engineered by ${LUMVIK_NAME}`}>
+          <Mark size={44} />
+          <span>
+            <span className={styles.eyebrow}>Designed &amp; engineered by</span>
+            <span className={`${styles.wordmark} ${styles.serif}`}>{LUMVIK_NAME}</span>
+          </span>
+        </a>
+
+        <p className={styles.tagline}>
+          An independent studio designing and engineering digital products, software and{" "}
+          <em>experiences</em> for ambitious businesses.
+        </p>
+
+        <div className={styles.actions}>
+          <a href={LUMVIK_WORK_URL} {...ext} className={styles.primary}>
+            View our portfolio <span className={styles.arrow} aria-hidden="true">↗</span>
+          </a>
+          <a href={LUMVIK_CONTACT_URL} {...ext} className={styles.ghost}>
+            Start a project <span className={styles.arrow} aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
     );
   }
 
-  if (variant === "compact") {
+  if (variant === "sidebar") {
     return (
-      <a
-        href={LUMVIK_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Powered by ${LUMVIK_NAME}`}
-        className={className}
-        style={{ ...base, gap: 7, padding: "5px 12px 5px 6px", ...style }}
-      >
-        <img src="/lumvik-logo.svg" alt="" width={18} height={18} />
-        <span style={{ fontSize: 11 }}>
-          Powered by{" "}
-          <strong style={{ fontFamily: SERIF, fontWeight: 600 }}>
-            {LUMVIK_NAME}
-          </strong>
+      <a href={LUMVIK_WORK_URL} {...ext} className={[styles.sidebar, className].filter(Boolean).join(" ")} aria-label={`Crafted by ${LUMVIK_NAME} — view portfolio`}>
+        <Mark size={30} />
+        <span>
+          <span className={styles.eyebrow}>Crafted by</span>
+          <span className={`${styles.wordmark} ${styles.serif}`}>{LUMVIK_NAME}</span>
         </span>
+        <span className={styles.sidebarArrow} aria-hidden="true">↗</span>
       </a>
     );
   }
 
   return (
-    <a
-      href={LUMVIK_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Powered by ${LUMVIK_NAME}`}
-      className={className}
-      style={{ ...base, gap: 9, padding: "6px 16px 6px 7px", ...style }}
-    >
-      <img src="/lumvik-logo.svg" alt="" width={26} height={26} />
-      <span style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-        <span
-          style={{
-            fontSize: 9,
-            letterSpacing: "0.16em",
-            textTransform: "uppercase",
-            opacity: 0.6,
-          }}
-        >
-          Powered by
-        </span>
-        <span style={{ fontFamily: SERIF, fontSize: 14, fontWeight: 600 }}>
-          {LUMVIK_NAME}
-        </span>
-      </span>
-    </a>
+    <span className={[styles.credit, className].filter(Boolean).join(" ")}>
+      <span>Designed &amp; engineered by</span>
+      <a href={LUMVIK_URL} {...ext} className={styles.creditLink}>
+        <Mark size={20} />
+        <span className={styles.serif}>{LUMVIK_NAME}</span>
+      </a>
+      <span className={styles.dot} aria-hidden="true">·</span>
+      <a href={LUMVIK_WORK_URL} {...ext} className={styles.workLink}>
+        Our work
+      </a>
+    </span>
   );
 }

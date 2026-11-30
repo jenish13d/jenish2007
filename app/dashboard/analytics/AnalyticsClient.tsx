@@ -1467,7 +1467,7 @@ export default function AnalyticsClient() {
           <footer className="an-muted mt-6 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-[11px] sm:flex-row">
             <span>ϟ StreamLounge · Your creator universe</span>
             <span>Platform fee: 10% · Creator share: 90%</span>
-            <PoweredByLumvik variant="compact" />
+            <PoweredByLumvik />
           </footer>
         </div>
       </main>

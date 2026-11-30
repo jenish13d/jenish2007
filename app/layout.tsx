@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "StreamLounge — viewer interactions for live streamers · Powered by Lumvik Solutions",
+    default: "StreamLounge — viewer interactions for live streamers",
     template: "%s · StreamLounge",
   },
   description:
@@ -23,7 +23,6 @@ export const metadata: Metadata = {
   authors: [{ name: "Lumvik Solutions", url: "https://lumvik-solutions.vercel.app" }],
   creator: "Lumvik Solutions",
   publisher: "Lumvik Solutions",
-  generator: "Lumvik Solutions",
   openGraph: {
     title: "StreamLounge",
     description:

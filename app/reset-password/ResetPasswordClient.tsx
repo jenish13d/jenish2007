@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 /**
  * Reached from the password-reset email via /auth/callback, which has already
@@ -54,7 +55,7 @@ export default function ResetPasswordClient() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#0A2137] px-4 text-white">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#0A2137] px-4 text-white">
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 bg-white/5 p-6"
@@ -106,6 +107,9 @@ export default function ResetPasswordClient() {
           <Link href="/login" className="underline">Back to sign in</Link>
         </p>
       </form>
+      <div className="mt-8 flex justify-center">
+        <PoweredByLumvik />
+      </div>
     </main>
   );
 }

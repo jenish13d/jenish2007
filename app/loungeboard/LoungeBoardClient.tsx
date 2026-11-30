@@ -6,6 +6,7 @@ import Link from "next/link";
 import { formatRupees } from "@/app/component/studio/StudioShell";
 import { STUDIO_CSS } from "@/app/component/studio/theme";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 type Scope = "global" | "continent" | "country" | "state" | "district" | "city";
 type Period = "today" | "week" | "month" | "all";
@@ -169,6 +170,9 @@ export default function LoungeBoardClient() {
             )}
           </>
         )}
+        <div className="mt-12 flex justify-center pb-6">
+          <PoweredByLumvik />
+        </div>
       </main>
     </div>
   );

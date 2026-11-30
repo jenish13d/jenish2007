@@ -232,9 +232,7 @@ export default function DashboardSidebar({
             </button>
           </div>
 
-          <div className="mt-3 flex justify-center">
-            <PoweredByLumvik variant="compact" />
-          </div>
+          <PoweredByLumvik variant="sidebar" className="mt-3" />
         </div>
       </aside>
 
