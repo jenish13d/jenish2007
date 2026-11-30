@@ -240,6 +240,8 @@ const particles = [
   { left: "94%", top: "57%", size: 2, delay: "6s", duration: "8s" },
 ];
 
+const SITE_HOST = (process.env.NEXT_PUBLIC_APP_URL || "streamlounge-rho.vercel.app").replace(/^https?:\/\//, "").replace(/\/$/, "");
+
 export default function DashboardClient() {
   const supabase = getBrowserClient();
   const router = useRouter();
@@ -1281,7 +1283,7 @@ export default function DashboardClient() {
                   }}
                   className="text-sm text-[#64748B] hover:text-[#C7D2FE] transition text-left truncate flex-1"
                 >
-                  streamlounge.com/@
+                  {SITE_HOST}/
                   {username ||
                     "yourname"}
                 </button>

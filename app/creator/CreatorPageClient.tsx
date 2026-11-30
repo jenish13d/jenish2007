@@ -75,6 +75,8 @@ const PARTICLES = [
   { left: "93%", top: "16%", size: 2, delay: "1s", duration: "8.5s" },
 ];
 
+const SITE_HOST = (process.env.NEXT_PUBLIC_APP_URL || "streamlounge-rho.vercel.app").replace(/^https?:\/\//, "").replace(/\/$/, "");
+
 export default function CreatorPageClient() {
   const supabase = getBrowserClient();
   const router = useRouter();
@@ -88,6 +90,9 @@ export default function CreatorPageClient() {
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isPublic, setIsPublic] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [activePanel, setActivePanel] = useState("profile");
   const [mobileTab, setMobileTab] = useState<"customize" | "preview">("customize");
   // The desktop/mobile preview toggle was removed; the page itself stays fully responsive.
@@ -236,7 +241,8 @@ export default function CreatorPageClient() {
         youtube_url,
         twitch_url,
         kick_url,
-        discord_url
+        discord_url,
+        public_page_enabled
         `
       )
       .eq("id", auth.user.id)
@@ -265,6 +271,7 @@ export default function CreatorPageClient() {
         kick_url: data.kick_url || "",
         discord_url: data.discord_url || "",
       });
+      setIsPublic(Boolean(data.public_page_enabled));
     }
 
     setLoading(false);
@@ -360,6 +367,29 @@ export default function CreatorPageClient() {
     }, 3000);
 
     setSaving(false);
+  }
+
+  async function setPageVisibility(next: boolean) {
+    setPublishError(null);
+    if (next && !profile.username.trim()) {
+      setPublishError("Choose a username and save it before publishing your page.");
+      return;
+    }
+    if (!userId) {
+      setPublishError("Please sign in again.");
+      return;
+    }
+    setPublishing(true);
+    const { error } = await supabase
+      .from("creator_profiles")
+      .update({ public_page_enabled: next })
+      .eq("id", userId);
+    setPublishing(false);
+    if (error) {
+      setPublishError(error.message || "Couldn't change your page visibility. Try again.");
+      return;
+    }
+    setIsPublic(next);
   }
 
   const effectiveAvatar = profile.profile_image_url;
@@ -770,6 +800,41 @@ export default function CreatorPageClient() {
 
                 <PanelTextarea label="Bio" value={profile.bio} placeholder="Tell viewers about yourself..." onChange={(v) => update("bio", v)} />
 
+                <div className={`rounded-2xl border p-4 ${isPublic ? "border-[#5EEAD4]/30 bg-[#5EEAD4]/[0.06]" : "border-amber-300/25 bg-amber-300/[0.05]"}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold">{isPublic ? "Your page is live" : "Your page is private"}</p>
+                      <p className="mt-1 text-[11px] leading-5 text-[#8A97B5]">
+                        {isPublic
+                          ? "Viewers can open your link, scan your QR code and support you."
+                          : "Only you can see it. Publish when your name, username and photo are ready."}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isPublic}
+                      aria-label="Make my page public"
+                      disabled={publishing}
+                      onClick={() => setPageVisibility(!isPublic)}
+                      className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition disabled:opacity-60 ${isPublic ? "bg-[#5EEAD4]" : "bg-white/15"}`}
+                    >
+                      <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${isPublic ? "left-6" : "left-1"}`} />
+                    </button>
+                  </div>
+                  {!isPublic && (
+                    <button
+                      type="button"
+                      disabled={publishing}
+                      onClick={() => setPageVisibility(true)}
+                      className="mt-3 w-full rounded-full bg-[#5EEAD4] py-2.5 text-xs font-semibold text-[#04201C] hover:bg-[#7DF0DF] disabled:opacity-60"
+                    >
+                      {publishing ? "Publishing…" : "Publish my page"}
+                    </button>
+                  )}
+                  {publishError && <p role="alert" className="mt-2 text-xs text-rose-300">{publishError}</p>}
+                </div>
+
                 <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">Public URL</p>
                   <button
@@ -777,7 +842,7 @@ export default function CreatorPageClient() {
                     onClick={() => { if (profile.username) router.push(`/${profile.username}`); }}
                     className="mt-2 w-full break-all text-left text-sm font-semibold hover:text-[#5EEAD4]"
                   >
-                    streamlounge.com/@{profile.username || "yourusername"}
+                    {SITE_HOST}/{profile.username || "yourusername"}
                   </button>
                   <button
                     type="button"
