@@ -220,7 +220,7 @@ function LoginForm() {
           background: rgba(10, 25, 43, 0.76);
           border-color: rgba(255, 255, 255, 0.16);
           box-shadow: 0 28px 90px rgba(2, 8, 20, 0.2);
-          backdrop-filter: blur(24px);
+          -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
         }
 
         .ss-login-input {

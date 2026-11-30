@@ -104,7 +104,7 @@ const THEME_CSS = `
 .snd-label { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #9FB0C6; }
 
 /* ---------- surfaces ---------- */
-.snd-glass { position: relative; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); border-radius: 28px; transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s ease, box-shadow .5s ease, background-color .4s ease; }
+.snd-glass { position: relative; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-radius: 28px; transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s ease, box-shadow .5s ease, background-color .4s ease; }
 .snd-glass-hover:hover { border-color: rgba(94,234,212,.3); box-shadow: 0 22px 60px rgba(4,10,35,.28), 0 0 34px rgba(124,92,255,.12); }
 .snd-tile { display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 18px; color: #5EEAD4; background: rgba(94,234,212,.1); border: 1px solid rgba(94,234,212,.28); }
 .snd-chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 600; letter-spacing: .04em; }
@@ -156,7 +156,7 @@ const THEME_CSS = `
 .snd-stat-value { font-size: 2rem; font-weight: 500; letter-spacing: -.05em; color: #fff; font-variant-numeric: tabular-nums; }
 
 /* ---------- sound cards ---------- */
-.snd-card { position: relative; overflow: hidden; border-radius: 24px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); animation: snd-card-in .85s cubic-bezier(.16,1,.3,1) backwards; animation-delay: calc(var(--i, 0) * 60ms + 120ms); transition: transform .45s cubic-bezier(.2,.8,.2,1), border-color .4s ease, box-shadow .45s ease, background-color .4s ease; }
+.snd-card { position: relative; overflow: hidden; border-radius: 24px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); animation: snd-card-in .85s cubic-bezier(.16,1,.3,1) backwards; animation-delay: calc(var(--i, 0) * 60ms + 120ms); transition: transform .45s cubic-bezier(.2,.8,.2,1), border-color .4s ease, box-shadow .45s ease, background-color .4s ease; }
 .snd-card:hover { transform: translateY(-5px); border-color: rgba(94,234,212,.4); background: rgba(255,255,255,.07); box-shadow: 0 24px 60px rgba(4,10,35,.34), 0 0 34px rgba(124,92,255,.16); }
 @keyframes snd-card-in { from { opacity: 0; transform: translate3d(0,34px,0) scale(.95); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
 .snd-card-playing { border-color: rgba(94,234,212,.55); background: rgba(94,234,212,.06); box-shadow: 0 0 40px rgba(94,234,212,.2); }
@@ -164,12 +164,12 @@ const THEME_CSS = `
 @keyframes snd-spin { to { --snd-angle: 360deg; } }
 .snd-card-img { transition: transform .8s cubic-bezier(.16,1,.3,1); }
 .snd-card:hover .snd-card-img { transform: scale(1.06); }
-.snd-play { position: relative; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 999px; color: #fff; background: rgba(8,16,34,.62); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(10px); transition: transform .35s cubic-bezier(.34,1.56,.64,1), background-color .3s ease, color .3s ease; }
+.snd-play { position: relative; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 999px; color: #fff; background: rgba(8,16,34,.62); border: 1px solid rgba(255,255,255,.2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: transform .35s cubic-bezier(.34,1.56,.64,1), background-color .3s ease, color .3s ease; }
 .snd-play:hover:not(:disabled) { transform: scale(1.12); background: #5EEAD4; color: #04201C; }
 .snd-play-on { background: #5EEAD4; color: #04201C; border-color: transparent; }
 .snd-play-on::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #5EEAD4; animation: snd-ping 1.6s ease-out infinite; }
 @keyframes snd-ping { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.7); opacity: 0; } }
-.snd-heart { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 999px; color: #fff; background: rgba(8,16,34,.55); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(10px); transition: transform .35s cubic-bezier(.34,1.56,.64,1), color .3s ease; }
+.snd-heart { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 999px; color: #fff; background: rgba(8,16,34,.55); border: 1px solid rgba(255,255,255,.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: transform .35s cubic-bezier(.34,1.56,.64,1), color .3s ease; }
 .snd-heart:hover { transform: scale(1.12); }
 .snd-heart-on { color: #F472B6; border-color: rgba(244,114,182,.45); }
 .snd-pop { display: inline-flex; animation: snd-pop .55s cubic-bezier(.34,1.56,.64,1); }
@@ -191,7 +191,7 @@ const THEME_CSS = `
 @keyframes snd-shimmer { to { transform: translateX(100%); } }
 
 /* ---------- toast ---------- */
-.snd-toast { position: fixed; top: 24px; left: 50%; z-index: 80; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); padding: 13px 20px; border-radius: 999px; font-size: 13px; font-weight: 500; backdrop-filter: blur(20px); box-shadow: 0 20px 60px rgba(2,8,24,.5); animation: snd-toast-in .6s cubic-bezier(.34,1.4,.64,1) both; }
+.snd-toast { position: fixed; top: 24px; left: 50%; z-index: 80; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); padding: 13px 20px; border-radius: 999px; font-size: 13px; font-weight: 500; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 20px 60px rgba(2,8,24,.5); animation: snd-toast-in .6s cubic-bezier(.34,1.4,.64,1) both; }
 .snd-toast-success { color: #5EEAD4; background: rgba(10,40,48,.88); border: 1px solid rgba(94,234,212,.4); }
 .snd-toast-error { color: #fda4af; background: rgba(48,14,28,.88); border: 1px solid rgba(251,113,133,.4); }
 @keyframes snd-toast-in { from { opacity: 0; transform: translate(-50%, -24px) scale(.94); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }

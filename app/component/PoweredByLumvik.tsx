@@ -19,7 +19,7 @@ const SITE = "https://lumvik-solutions.vercel.app";
 const utm = (content: string) =>
   `utm_source=streamlounge&utm_medium=referral&utm_campaign=studio_credit&utm_content=${content}`;
 export const LUMVIK_URL = `${SITE}/?${utm("wordmark")}`;
-export const LUMVIK_WORK_URL = `${SITE}/work.html?${utm("portfolio")}`;
+export const LUMVIK_WORK_URL = `https://lumvik-portfolio.vercel.app/?${utm("portfolio")}`;
 export const LUMVIK_CONTACT_URL = `${SITE}/contact.html?${utm("start_project")}`;
 
 type Variant = "footer" | "credit" | "sidebar";

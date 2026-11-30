@@ -234,7 +234,7 @@ const THEME_CSS = `
 .er-muted { color: #9FB0C6; }
 
 /* ---------- surfaces ---------- */
-.er-glass { position: relative; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); border-radius: 26px; transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s ease, box-shadow .5s ease, background-color .4s ease; }
+.er-glass { position: relative; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-radius: 26px; transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s ease, box-shadow .5s ease, background-color .4s ease; }
 .er-glass:hover { border-color: rgba(91,224,207,.3); box-shadow: 0 22px 60px rgba(4,10,35,.28), 0 0 34px rgba(122,104,200,.12); }
 .er-violet { background: linear-gradient(120deg, rgba(122,104,200,.22), rgba(255,255,255,.04) 55%); }
 
@@ -267,7 +267,7 @@ const THEME_CSS = `
 @keyframes er-glide { to { transform: translateX(120%); } }
 
 /* ---------- countdown ---------- */
-.er-time { display: flex; align-items: center; justify-content: center; height: 58px; width: 56px; overflow: hidden; border-radius: 16px; font-size: 1.5rem; font-weight: 500; letter-spacing: -.03em; color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-variant-numeric: tabular-nums; }
+.er-time { display: flex; align-items: center; justify-content: center; height: 58px; width: 100%; max-width: 56px; margin-inline: auto; overflow: hidden; border-radius: 16px; font-size: clamp(1.1rem, 5vw, 1.5rem); font-weight: 500; letter-spacing: -.03em; color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-variant-numeric: tabular-nums; }
 .er-tick { display: inline-block; animation: er-tick .5s cubic-bezier(.16,1,.3,1); }
 @keyframes er-tick { from { transform: translateY(-45%); opacity: 0; filter: blur(4px); } to { transform: none; opacity: 1; filter: none; } }
 
@@ -311,7 +311,7 @@ const THEME_CSS = `
 @keyframes er-row-in { from { opacity: 0; transform: translate3d(-18px,0,0); } to { opacity: 1; transform: none; } }
 
 /* ---------- modal ---------- */
-.er-backdrop { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4,12,28,.72); backdrop-filter: blur(16px); animation: er-fade .45s cubic-bezier(.16,1,.3,1) both; }
+.er-backdrop { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4,12,28,.72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); animation: er-fade .45s cubic-bezier(.16,1,.3,1) both; }
 .er-dialog { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 580px; max-height: 86vh; overflow: hidden; border-radius: 30px; border: 1px solid rgba(167,149,242,.3); background: rgba(14,30,56,.97); box-shadow: 0 30px 120px rgba(3,7,24,.6), 0 0 80px rgba(122,104,200,.22); transform-origin: 50% 100%; animation: er-dialog-in .85s cubic-bezier(.22,1.15,.36,1) both; }
 .er-cycle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 20px; text-align: left; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); animation: er-pop .6s cubic-bezier(.16,1,.3,1) backwards; animation-delay: calc(var(--i, 0) * 45ms + 150ms); transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .3s ease, background-color .3s ease; }
 .er-cycle:hover { transform: translateX(4px); border-color: rgba(91,224,207,.45); background: rgba(255,255,255,.07); }
@@ -872,9 +872,9 @@ export default function EarningsClient() {
                     </p>
 
                     {isCurrentCycle ? (
-                      <div className="flex flex-wrap gap-2">
+                      <div className="grid max-w-[320px] grid-cols-4 gap-2">
                         {countdown.map((item) => (
-                          <div key={item.label} className="shrink-0 text-center">
+                          <div key={item.label} className="min-w-0 text-center">
                             <div className="er-time">
                               <span key={item.value} className="er-tick">
                                 {String(item.value).padStart(2, "0")}
