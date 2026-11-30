@@ -206,3 +206,11 @@ which is enforced by a primary key and therefore holds across instances.
 - [ ] `npm run check && npm run build` pass
 
 See `docs/KNOWN_ISSUES.md` for what is not finished.
+
+## Powered by Lumvik Solutions
+
+StreamLounge is designed, built and powered by [Lumvik Solutions](https://lumvik-solutions.vercel.app).
+The credit comes from one component, `app/component/PoweredByLumvik.tsx` (logo: `public/lumvik-logo.svg`):
+`pill` on the landing footer; `compact` in the dashboard sidebar, analytics footer, public creator pages,
+login and signup; `watermark` on the OBS overlay while an interaction is on screen. The loader and site
+metadata credit Lumvik too. StreamLounge's own logo and colours are unchanged.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 import type { CSSProperties, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -1463,6 +1464,7 @@ export default function AnalyticsClient() {
           <footer className="an-muted mt-6 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-[11px] sm:flex-row">
             <span>ϟ StreamLounge · Your creator universe</span>
             <span>Platform fee: 10% · Creator share: 90%</span>
+            <PoweredByLumvik variant="compact" />
           </footer>
         </div>
       </main>

@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 const features = [
   { icon: "💬", title: "Text to Speech", description: "Turn viewer messages into part of the show with interactive text and voice." },
@@ -364,6 +365,8 @@ useEffect(() => {
             Sync your stream. Amplify every moment.
           </p>
 
+          <PoweredByLumvik />
+
           <div className="flex gap-5 text-sm text-white/50">
             <a href="#features" className="transition hover:text-white">Features</a>
             <a href="#faq" className="transition hover:text-white">FAQ</a>
@@ -371,7 +374,10 @@ useEffect(() => {
           </div>
         </div>
         <p className="mx-auto mt-7 max-w-7xl text-xs text-white/30">
-          © {new Date().getFullYear()} StreamLounge. All rights reserved.
+          © {new Date().getFullYear()} StreamLounge. All rights reserved. · Designed, built and powered by{" "}
+          <a href="https://lumvik-solutions.vercel.app" target="_blank" rel="noopener noreferrer" className="underline-offset-2 transition hover:text-white hover:underline">
+            Lumvik Solutions
+          </a>
         </p>
       </footer>
     </main>
