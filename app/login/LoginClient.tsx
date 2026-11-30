@@ -4,23 +4,52 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNextPath } from "@/lib/http/safe-redirect";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { authClient } from "@/lib/platform/browser";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 function LoginForm() {
-  const supabase = getSupabaseBrowserClient();
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // Owner accounts with two-step sign-in get a second step after the password.
+  const [totpRequired, setTotpRequired] = useState(false);
+  const [totpCode, setTotpCode] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() =>
+    searchParams.get("error") === "link_expired"
+      ? "That email link has expired or was already used. Request a new one."
+      : "",
+  );
   const [message, setMessage] = useState("");
 
   async function handleLogin() {
     setError("");
     setMessage("");
+
+    if (totpRequired) {
+      const code = totpCode.replace(/\s+/g, "");
+      if (!/^\d{6}$/.test(code)) {
+        setError("Enter the 6-digit code from your authenticator app.");
+        return;
+      }
+      setLoading(true);
+      try {
+        const { error } = await authClient.twoFactor.verifyTotp({ code, trustDevice: false });
+        if (error) {
+          setError(error.message || "That code didn't work. Try the newest one.");
+          return;
+        }
+        router.replace(safeNextPath(searchParams.get("next")));
+        router.refresh();
+      } catch {
+        setError("Something went wrong. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     if (!email.trim() || !password) {
       setError("Please enter your email and password.");
@@ -30,20 +59,36 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await authClient.signIn.email({
         email: email.trim(),
         password,
       });
 
       if (error) {
-        setError(error.message);
+        if (error.code === "EMAIL_NOT_VERIFIED" || error.status === 403) {
+          setError("Please confirm your email first. We've sent you a new confirmation link.");
+        } else if (error.code === "INVALID_EMAIL_OR_PASSWORD" || error.status === 401) {
+          setError("Incorrect email or password.");
+        } else {
+          setError(error.message || "Could not sign you in.");
+        }
+        return;
+      }
+
+      if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+        setTotpRequired(true);
+        setMessage("Enter the 6-digit code from your authenticator app.");
         return;
       }
 
       // The proxy appends ?next= when it redirects an unauthenticated visitor,
       // so send them on to where they were headed. Only same-origin relative
       // paths are honoured — an absolute URL here would be an open redirect.
-      router.push(safeNextPath(searchParams.get("next")));
+      // replace + refresh: the back button shouldn't return to the form, and
+      // the router must re-request pages now that the session cookie exists.
+      router.replace(safeNextPath(searchParams.get("next")));
+      router.refresh();
+      return;
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -63,17 +108,16 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(
-        email.trim(),
-        {
-          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
-        }
-      );
+      const { error } = await authClient.requestPasswordReset({
+        email: email.trim(),
+        redirectTo: "/reset-password",
+      });
 
       if (error) {
-        setError(error.message);
+        setError(error.message || "Unable to send the reset email. Please try again.");
       } else {
-        setMessage("Password reset email sent. Check your inbox.");
+        // Same message whether or not the account exists (no account probing).
+        setMessage("If an account exists for that email, a reset link is on its way. Check your inbox.");
       }
     } catch {
       setError("Unable to send the reset email. Please try again.");
@@ -400,6 +444,25 @@ function LoginForm() {
                 />
               </div>
 
+              {totpRequired && (
+                <div className="mt-5">
+                  <label htmlFor="login-totp" className="text-sm font-medium text-white/85">
+                    Authenticator code
+                  </label>
+                  <input
+                    id="login-totp"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={7}
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value)}
+                    placeholder="123456"
+                    autoFocus
+                    className="ss-login-input mt-2.5 w-full rounded-xl border border-white/15 bg-[#0A2137]/65 px-4 py-3.5 text-sm tracking-[0.3em] text-white placeholder:text-white/40"
+                  />
+                </div>
+              )}
+
               {error && (
                 <div
                   role="alert"
@@ -423,7 +486,7 @@ function LoginForm() {
                 disabled={loading}
                 className="ss-login-button mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#544388] to-[#4D8AFF] px-4 py-3.5 text-sm font-medium text-white shadow-lg shadow-black/10 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {loading ? "Please wait..." : "Enter your dashboard"}
+                {loading ? "Please wait..." : totpRequired ? "Verify and continue" : "Enter your dashboard"}
                 {!loading && <span aria-hidden="true">↗</span>}
               </button>
             </form>
@@ -460,7 +523,7 @@ function LoginForm() {
           </p>
 
           <div className="mt-4 flex justify-center">
-            <PoweredByLumvik variant="compact" />
+            <PoweredByLumvik />
           </div>
         </div>
       </section>

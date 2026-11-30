@@ -6,7 +6,7 @@ import {
   withErrorHandling,
 } from "@/lib/http/responses";
 import { DEFAULT_OVERLAY_THEME, resolveOverlayTheme } from "@/lib/overlay/themes";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 import { fieldErrors, updateThemeSchema, usernameSchema } from "@/lib/validation/schemas";
 
 /**
@@ -16,7 +16,7 @@ import { fieldErrors, updateThemeSchema, usernameSchema } from "@/lib/validation
  */
 
 export const GET = withErrorHandling("creator/theme#GET", async (request: Request) => {
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const username = new URL(request.url).searchParams.get("username")?.trim();
 
   if (username) {
@@ -59,7 +59,7 @@ export const GET = withErrorHandling("creator/theme#GET", async (request: Reques
 });
 
 export const POST = withErrorHandling("creator/theme#POST", async (request: Request) => {
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

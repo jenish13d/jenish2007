@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 import type { CSSProperties, ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getBrowserClient } from "@/lib/platform/browser";
+import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
 import DashboardSidebar from "@/app/component/DashboardSidebar";
 import StreamLoader from "@/app/component/StreamLoader";
 import {
@@ -387,7 +388,7 @@ function StatCard({
 ========================================================= */
 
 export default function AnalyticsClient() {
-  const supabase = getSupabaseBrowserClient();
+  const supabase = getBrowserClient();
   const router = useRouter();
 
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -439,16 +440,18 @@ export default function AnalyticsClient() {
       setLoading(true);
       setError("");
 
-      const { data: authData, error: authError } = await supabase.auth.getUser();
+      const auth = await resolveClientAuth();
 
-      if (authError) throw authError;
-
-      const user = authData.user;
-
-      if (!user) {
-        setError("Please login to view analytics.");
+      if (auth.status === "signed_out") {
+        router.replace(loginUrl("/dashboard/analytics"));
         return;
       }
+      if (auth.status === "error") {
+        setError(auth.message);
+        return;
+      }
+
+      const user = auth.user;
 
       setEmail(user.email || "");
       setUserId(user.id);
@@ -479,7 +482,7 @@ export default function AnalyticsClient() {
     } finally {
       setLoading(false);
     }
-  }, [fetchSubmissionsForRange, timeRange]);
+  }, [fetchSubmissionsForRange, timeRange, router]);
 
   useEffect(() => {
     loadInitial();
@@ -1464,7 +1467,7 @@ export default function AnalyticsClient() {
           <footer className="an-muted mt-6 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-[11px] sm:flex-row">
             <span>ϟ StreamLounge · Your creator universe</span>
             <span>Platform fee: 10% · Creator share: 90%</span>
-            <PoweredByLumvik variant="compact" />
+            <PoweredByLumvik />
           </footer>
         </div>
       </main>

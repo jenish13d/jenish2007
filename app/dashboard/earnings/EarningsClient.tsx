@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getBrowserClient } from "@/lib/platform/browser";
+import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
 import DashboardSidebar from "@/app/component/DashboardSidebar";
 import {
   BarChart3,
@@ -450,7 +452,8 @@ function StatCard({
 ========================================================= */
 
 export default function EarningsClient() {
-  const supabase = getSupabaseBrowserClient();
+  const supabase = getBrowserClient();
+  const router = useRouter();
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [email, setEmail] = useState("");
@@ -525,18 +528,18 @@ export default function EarningsClient() {
       setLoading(true);
       setError("");
 
-      const { data: authData, error: authError } = await supabase.auth.getUser();
+      const auth = await resolveClientAuth();
 
-      if (authError) {
-        throw authError;
-      }
-
-      const user = authData.user;
-
-      if (!user) {
-        setError("Please login to view earnings.");
+      if (auth.status === "signed_out") {
+        router.replace(loginUrl("/dashboard/earnings"));
         return;
       }
+      if (auth.status === "error") {
+        setError(auth.message);
+        return;
+      }
+
+      const user = auth.user;
 
       setEmail(user.email || "");
 
@@ -790,7 +793,7 @@ export default function EarningsClient() {
                 </div>
 
                 <div className="er-muted mt-0.5 text-xs">
-                  {isCurrentCycle ? "Automatic 15-day payout cycle" : "Historical 15-day payout cycle"}
+                  {isCurrentCycle ? "15-day earnings period · withdrawals on the Payouts page" : "Historical 15-day earnings period"}
                 </div>
               </div>
             </div>
@@ -1226,7 +1229,7 @@ export default function EarningsClient() {
 
                 <div>
                   <h3 className="text-base font-medium tracking-tight text-white sm:text-lg">
-                    15-Day Payout Cycles
+                    15-Day Earnings Periods
                   </h3>
 
                   <p className="er-muted text-xs">

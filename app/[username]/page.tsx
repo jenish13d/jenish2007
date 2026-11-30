@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getBrowserClient } from "@/lib/platform/browser";
 
 import LivePreview from "@/app/component/LivePreview";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
@@ -267,7 +267,7 @@ function PublicSoundImage({ sound }: { sound: SoundboardSound }) {
     async function loadImage() {
       if (!sound.image_path) return;
 
-      const { data, error } = await getSupabaseBrowserClient()
+      const { data, error } = await getBrowserClient()
         .storage.from("soundboard-images")
         .createSignedUrl(sound.image_path, 3600);
 
@@ -318,7 +318,7 @@ function allowedAudioMime(reported: string): string {
 }
 
 export default function CreatorPage() {
-  const supabase = getSupabaseBrowserClient();
+  const supabase = getBrowserClient();
   const params = useParams();
 
   const username = cleanUsername(params?.username);
@@ -338,6 +338,9 @@ export default function CreatorPage() {
   // The submission API has always accepted a sender name; the original UI
   // hardcoded "Anonymous", so viewers could not be credited on stream.
   const [senderName, setSenderName] = useState("");
+  // The creator's message limit (Manage Interactions); 50 until loaded.
+  const [messageLimit, setMessageLimit] = useState(50);
+  const [messageLength, setMessageLength] = useState(0);
 
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [audioPreviewUrl, setAudioPreviewUrl] = useState<string | null>(null);
@@ -566,6 +569,12 @@ export default function CreatorPage() {
       const { data, error } = await supabase.rpc("get_public_interactions", {
         p_username: lookupUsername,
       });
+
+      const { data: settingsRows } = await supabase.rpc("get_public_creator_settings", {
+        p_username: lookupUsername,
+      });
+      const limitRow = Array.isArray(settingsRows) ? (settingsRows[0] as { message_max_length?: number } | undefined) : undefined;
+      if (limitRow?.message_max_length) setMessageLimit(limitRow.message_max_length);
 
       if (error) {
         console.error("PUBLIC CREATOR INTERACTIONS RPC ERROR:", error);
@@ -1433,7 +1442,7 @@ export default function CreatorPage() {
         <div className="mx-auto flex h-[68px] max-w-[1500px] items-center justify-between px-5">
           <Link href="/" className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#4D8AFF] to-[#54A3BB] text-lg shadow-[0_0_25px_rgba(91,139,255,.45)]">
-              ?
+              ϟ
             </div>
 
             <span className="text-xl font-semibold">
@@ -1460,7 +1469,7 @@ export default function CreatorPage() {
             onClick={copyLink}
             className="rounded-xl border border-white/10 bg-[#102943]/75 backdrop-blur-xl px-4 py-2.5 text-xs font-bold transition hover:border-[#4D8AFF] hover:shadow-[0_0_25px_rgba(91,139,255,.25)]"
           >
-            ? {copied ? "Copied" : "Share"}
+            ↗ {copied ? "Copied" : "Share"}
           </button>
         </div>
       </header>
@@ -1484,7 +1493,7 @@ export default function CreatorPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#102943] to-transparent" />
 
               <span className="absolute left-4 top-4 rounded-md bg-[#4D8AFF] px-2.5 py-1 text-[9px] font-semibold">
-                ? LIVE
+                ● LIVE
               </span>
             </div>
 
@@ -1504,7 +1513,7 @@ export default function CreatorPage() {
               <div className="mt-3 flex items-center gap-1">
                 <h1 className="text-xl font-semibold">{name}</h1>
 
-                <span className="text-[#4D8AFF]">?</span>
+                <span className="text-[#4D8AFF]">✓</span>
               </div>
 
               <p className="text-[11px] text-[#8EA4B8]">@{handle.replace(/^@/, "")}</p>
@@ -1521,7 +1530,7 @@ export default function CreatorPage() {
                 </div>
 
                 <div className="border-x border-[#34536A]">
-                  <b className="text-lg">?0</b>
+                  <b className="text-lg">₹0</b>
 
                   <p className="text-[8px] text-[#8EA4B8]">Support</p>
                 </div>
@@ -1538,7 +1547,7 @@ export default function CreatorPage() {
               </button>
 
               <div className="mt-3 grid grid-cols-5 gap-1.5">
-                {["?", "?", "?", "??", "?"].map((icon, index) => (
+                {["▶️", "📸", "🎮", "💬", "🔗"].map((icon, index) => (
                   <div
                     key={index}
                     className="flex h-9 items-center justify-center rounded-lg border border-[#34536A] bg-[#173752] text-xs"
@@ -1657,10 +1666,10 @@ export default function CreatorPage() {
 
           <div className="mt-4 grid grid-cols-4 overflow-hidden rounded-2xl border border-white/10 bg-[#102943]/75 shadow-[0_18px_60px_rgba(2,12,27,0.22)] backdrop-blur-xl">
             {[
-              ["??", "Secure Payments"],
-              ["?", "Instant On Stream"],
-              ["?", "Support Creators"],
-              ["?", "Safe & Moderated"],
+              ["🔒", "Secure Payments"],
+              ["⚡", "Instant On Stream"],
+              ["💜", "Support Creators"],
+              ["🛡️", "Safe & Moderated"],
             ].map(([icon, title], index) => (
               <div
                 key={index}
@@ -1686,7 +1695,7 @@ export default function CreatorPage() {
 
             <div className="mt-4 flex gap-4">
               <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-white text-4xl text-black">
-                ?
+                ▦
               </div>
 
               <div>
@@ -1695,7 +1704,7 @@ export default function CreatorPage() {
                 <p className="mt-2 text-[9px] leading-5 text-[#8EA4B8]">
                   Small support.
                   <br />
-                  Big happiness ?
+                  Big happiness 💚
                 </p>
               </div>
             </div>
@@ -1719,7 +1728,7 @@ export default function CreatorPage() {
             <div className="absolute inset-0 bg-gradient-to-t from-[#102943] to-transparent" />
 
             <span className="absolute left-4 top-4 rounded-md bg-[#4D8AFF] px-2.5 py-1 text-[8px] font-semibold">
-              ? LIVE
+              ● LIVE
             </span>
           </div>
 
@@ -1739,14 +1748,14 @@ export default function CreatorPage() {
                 onClick={copyLink}
                 className="mb-1 flex h-10 w-10 items-center justify-center rounded-xl border border-[#34536A] bg-[#173752]"
               >
-                ?
+                ⧉
               </button>
             </div>
 
             <div className="mt-3 flex items-center gap-1">
               <h1 className="text-2xl font-semibold">{name}</h1>
 
-              <span className="text-[#4D8AFF]">?</span>
+              <span className="text-[#4D8AFF]">✓</span>
             </div>
 
             <p className="text-[10px] text-[#8EA4B8]">@{handle.replace(/^@/, "")}</p>
@@ -1763,7 +1772,7 @@ export default function CreatorPage() {
               </div>
 
               <div className="border-x border-[#34536A]">
-                <b className="text-lg">?0</b>
+                <b className="text-lg">₹0</b>
 
                 <p className="text-[8px] text-[#8EA4B8]">Support</p>
               </div>
@@ -1780,7 +1789,7 @@ export default function CreatorPage() {
             </button>
 
             <div className="mt-3 grid grid-cols-5 gap-2">
-              {["?", "?", "?", "??", "?"].map((icon, index) => (
+              {["▶️", "📸", "🎮", "💬", "🔗"].map((icon, index) => (
                 <div
                   key={index}
                   className="flex h-10 items-center justify-center rounded-xl border border-[#34536A] bg-[#173752]"
@@ -1821,7 +1830,7 @@ export default function CreatorPage() {
                       <InteractionIcon type={item.id} />
                     </div>
 
-                    <span className="text-lg text-[#6CCEB0]">?</span>
+                    <span className="text-lg text-[#6CCEB0]">↗</span>
                   </div>
 
                   <h3 className="mt-3 sm:mt-4 text-xs sm:text-sm font-semibold truncate">
@@ -1848,7 +1857,7 @@ export default function CreatorPage() {
 
           <div className="mt-4 flex gap-4">
             <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-white text-4xl text-black">
-              ?
+              ▦
             </div>
 
             <div>
@@ -1857,7 +1866,7 @@ export default function CreatorPage() {
               <p className="mt-2 text-[9px] leading-5 text-[#8EA4B8]">
                 Small support.
                 <br />
-                Big happiness ?
+                Big happiness 💚
               </p>
             </div>
           </div>
@@ -1943,6 +1952,11 @@ export default function CreatorPage() {
                 />
                 <p className="mt-1 text-[10px] text-[#8EA4B8]">
                   Shown on {name}&apos;s stream with your alert. Leave blank to stay anonymous.
+                  Your account details are never shown to the creator.
+                </p>
+                <p className="mt-1 text-[10px] text-[#8EA4B8]">
+                  <a href={`/login?next=/${username}`} className="text-[#6CCEB0] hover:underline">Sign in</a>{" "}
+                  to earn LoungePoints on your superchats.
                 </p>
               </div>
 
@@ -2234,7 +2248,7 @@ export default function CreatorPage() {
                       <div className="mt-4">
                         <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[.15em] text-[#8EA4B8]">Your Amount</label>
                         <div className="relative">
-                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#B8C7D6]">?</span>
+                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#B8C7D6]">₹</span>
                           <input
                             type="number"
                             min={selected.price}
@@ -2256,7 +2270,7 @@ export default function CreatorPage() {
                     <div className="mt-5 flex items-end gap-4 border-t border-[#34536A] pt-4">
                       <div className="shrink-0">
                         <p className="text-[8px] text-[#8EA4B8]">Total</p>
-                        <p className="text-2xl font-semibold text-[#FFFFFF]">?{Number(amountInput) >= selected.price ? Math.floor(Number(amountInput)) : selected.price}</p>
+                        <p className="text-2xl font-semibold text-[#FFFFFF]">₹{Number(amountInput) >= selected.price ? Math.floor(Number(amountInput)) : selected.price}</p>
                       </div>
                       <button
                         disabled={sending || !audioFile || !amountInput || !Number.isInteger(Number(amountInput)) || Number(amountInput) < selected.price}
@@ -2675,8 +2689,13 @@ export default function CreatorPage() {
                     <textarea
                       data-text-interaction="true"
                       placeholder="Type your message..."
+                      maxLength={messageLimit}
+                      onChange={(event) => setMessageLength(event.target.value.length)}
                       className="mt-4 h-28 w-full resize-none rounded-xl border border-[#34536A] bg-[#0A2137] p-4 text-sm outline-none placeholder:text-[#61758A] focus:border-[#4D8AFF]"
                     />
+                    <p className="mt-1 text-right text-[10px] text-[#8EA4B8]">
+                      {messageLength}/{messageLimit}
+                    </p>
 
                     <div className="mt-5 rounded-2xl border border-[#34536A] bg-[#0A2137] p-4">
                       <div className="flex items-center justify-between">
@@ -2703,7 +2722,7 @@ export default function CreatorPage() {
 
                         <div className="relative">
                           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#B8C7D6]">
-                            ?
+                            ₹
                           </span>
 
                           <input
@@ -2759,7 +2778,7 @@ export default function CreatorPage() {
                         <p className="text-[9px] text-[#8EA4B8]">Total</p>
 
                         <p className="text-2xl font-semibold text-[#FFFFFF]">
-                          ?{Number(amountInput) >= selected.price ? Number(amountInput) : selected.price}
+                          ₹{Number(amountInput) >= selected.price ? Number(amountInput) : selected.price}
                         </p>
                       </div>
 
@@ -2929,7 +2948,7 @@ export default function CreatorPage() {
 
       <footer className="flex flex-col items-center gap-3 border-t border-[#34536A]/50 py-6 text-center">
         <p className="text-[10px] text-[#61758A]">ϟ StreamLounge</p>
-        <PoweredByLumvik variant="compact" />
+        <PoweredByLumvik />
       </footer>
     </main>
   );

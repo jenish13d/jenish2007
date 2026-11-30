@@ -2,9 +2,11 @@
 
 import { useEffect, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { useRouter } from "next/navigation";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getBrowserClient } from "@/lib/platform/browser";
 import DashboardSidebar from "@/app/component/DashboardSidebar";
 import StreamLoader from "@/app/component/StreamLoader";
+import LoadError from "@/app/component/LoadError";
+import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
 
 type Profile = {
   creator_name: string;
@@ -87,19 +89,21 @@ const PARTICLES = [
 ];
 
 export default function CreatorPageClient() {
-  const supabase = getSupabaseBrowserClient();
+  const supabase = getBrowserClient();
   const router = useRouter();
 
   const [profile, setProfile] = useState<Profile>(emptyProfile);
   const [userEmail, setUserEmail] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [activePanel, setActivePanel] = useState("profile");
   const [mobileTab, setMobileTab] = useState<"customize" | "preview">("customize");
-  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
+  // The desktop/mobile preview toggle was removed; the page itself stays fully responsive.
+  const previewDevice = "desktop" as "desktop" | "mobile";
 
   // Add gentle inertial easing to traditional mouse-wheel scrolling.
   // Trackpads, touch scrolling, inputs, and reduced-motion users keep native behavior.
@@ -207,10 +211,23 @@ export default function CreatorPageClient() {
   }
 
   async function loadProfile() {
-    const { data: auth } = await supabase.auth.getUser();
+    try {
+      await loadProfileInner();
+    } catch (err) {
+      console.error("Creator profile load failed:", err);
+      setLoadError("We couldn't reach the server. Check your connection and try again.");
+    }
+  }
 
-    if (!auth.user) {
-      router.push("/login");
+  async function loadProfileInner() {
+    const auth = await resolveClientAuth();
+
+    if (auth.status === "signed_out") {
+      router.replace(loginUrl("/creator"));
+      return;
+    }
+    if (auth.status === "error") {
+      setLoadError(auth.message);
       return;
     }
 
@@ -245,7 +262,11 @@ export default function CreatorPageClient() {
       .maybeSingle();
 
     if (error) {
+      // Never show an empty form on a failed load: saving it would wipe the
+      // creator's real profile.
       console.error("Creator profile load error:", error);
+      setLoadError("Your profile couldn't be loaded. Try again.");
+      return;
     }
 
     if (data) {
@@ -289,11 +310,25 @@ export default function CreatorPageClient() {
     setSaving(true);
     setSaved(false);
     setSaveError(null);
+    try {
+      await saveProfileInner();
+    } catch (err) {
+      console.error("Profile save failed:", err);
+      setSaveError("Couldn't reach the server. Your changes weren't saved — try again.");
+      setSaving(false);
+    }
+  }
 
-    const { data: auth } = await supabase.auth.getUser();
+  async function saveProfileInner() {
+    const auth = await resolveClientAuth();
 
-    if (!auth.user) {
-      router.push("/login");
+    if (auth.status === "signed_out") {
+      router.replace(loginUrl("/creator"));
+      return;
+    }
+    if (auth.status === "error") {
+      setSaveError(auth.message);
+      setSaving(false);
       return;
     }
 
@@ -411,6 +446,19 @@ export default function CreatorPageClient() {
     e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
   }
 
+  if (loadError) {
+    return (
+      <LoadError
+        message={loadError}
+        onRetry={() => {
+          setLoadError(null);
+          setLoading(true);
+          void loadProfile();
+        }}
+      />
+    );
+  }
+
   if (loading) {
     return (
       <StreamLoader
@@ -518,26 +566,6 @@ export default function CreatorPageClient() {
                 </h1>
               </div>
 
-              {/* device toggle */}
-              <div className="relative hidden shrink-0 rounded-full border border-white/[0.08] bg-white/[0.04] p-1 sm:flex">
-                <span
-                  aria-hidden="true"
-                  className="cs-glider absolute bottom-1 top-1 w-[38px] rounded-full border border-[#5EEAD4]/25 bg-[#5EEAD4]/[0.12]"
-                  style={{ left: isMobilePreview ? 42 : 4 }}
-                />
-                {(["desktop", "mobile"] as const).map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => setPreviewDevice(d)}
-                    aria-label={`${d} preview`}
-                    title={`${d[0].toUpperCase()}${d.slice(1)} preview`}
-                    className={`relative z-10 flex h-8 w-[38px] items-center justify-center ${previewDevice === d ? "text-[#5EEAD4]" : "text-[#64748B] hover:text-white"}`}
-                  >
-                    <Ico name={d === "desktop" ? "monitor" : "phone"} size={17} />
-                  </button>
-                ))}
-              </div>
             </div>
 
             {youtubeMessage && (

@@ -70,9 +70,6 @@ function requiredSigningSecret(name: string): string {
 /* -------------------------------------------------------------------------- */
 
 export const publicEnv = {
-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-  supabasePublishableKey:
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
 } as const;
 
@@ -81,20 +78,9 @@ export const publicEnv = {
 /* -------------------------------------------------------------------------- */
 
 export const serverEnv = {
-  supabaseUrl: () => required("NEXT_PUBLIC_SUPABASE_URL"),
-  supabasePublishableKey: () =>
-    required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
-
-  /**
-   * Service-role key. Grants full database access and bypasses RLS, so it is
-   * only ever read inside `lib/supabase/service.ts`, which is import-guarded
-   * against client bundles.
-   */
-  supabaseServiceRoleKey: () =>
-    required(
-      "SUPABASE_SERVICE_ROLE_KEY",
-      "It is needed for webhook processing and overlay event claiming, which run without a user session.",
-    ),
+  // Database (DATABASE_URL), logins (BETTER_AUTH_SECRET), files
+  // (BLOB_READ_WRITE_TOKEN, STORAGE_SIGNING_SECRET) and mail (SMTP_*) are read
+  // by lib/platform/*, each at the point of use.
 
   razorpayKeyId: () => required("RAZORPAY_KEY_ID"),
   razorpayKeySecret: () => required("RAZORPAY_KEY_SECRET"),
@@ -114,6 +100,29 @@ export const serverEnv = {
   googleClientId: () => required("GOOGLE_CLIENT_ID"),
   googleClientSecret: () => required("GOOGLE_CLIENT_SECRET"),
 
+  twitchClientId: () => required("TWITCH_CLIENT_ID"),
+  twitchClientSecret: () => required("TWITCH_CLIENT_SECRET"),
+  kickClientId: () => required("KICK_CLIENT_ID"),
+  kickClientSecret: () => required("KICK_CLIENT_SECRET"),
+
+  /**
+   * AES-256-GCM key (64 hex characters) for platform OAuth tokens at rest.
+   * Independent of every other secret.
+   */
+  tokenEncryptionKey: () => {
+    const value = required(
+      "TOKEN_ENCRYPTION_KEY",
+      `Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`,
+    );
+    if (!/^[0-9a-fA-F]{64}$/.test(value)) {
+      throw new MissingConfigError(
+        "TOKEN_ENCRYPTION_KEY",
+        "It must be exactly 64 hexadecimal characters (32 random bytes).",
+      );
+    }
+    return value;
+  },
+
   appUrl: () => optional("NEXT_PUBLIC_APP_URL") ?? "http://localhost:3000",
 } as const;
 
@@ -130,6 +139,14 @@ export function integrationStatus() {
     youtube: Boolean(
       optional("GOOGLE_CLIENT_ID") && optional("GOOGLE_CLIENT_SECRET"),
     ),
-    serviceRole: Boolean(optional("SUPABASE_SERVICE_ROLE_KEY")),
+    database: Boolean(optional("DATABASE_URL")),
+    storage: Boolean(optional("BLOB_READ_WRITE_TOKEN") && optional("STORAGE_SIGNING_SECRET")),
+    auth: Boolean(optional("BETTER_AUTH_SECRET")),
+    mail: Boolean(optional("SMTP_USER") && optional("SMTP_PASS")),
+    twitch: Boolean(
+      optional("TWITCH_CLIENT_ID") && optional("TWITCH_CLIENT_SECRET"),
+    ),
+    kick: Boolean(optional("KICK_CLIENT_ID") && optional("KICK_CLIENT_SECRET")),
+    tokenEncryption: Boolean(optional("TOKEN_ENCRYPTION_KEY")),
   };
 }

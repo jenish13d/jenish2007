@@ -9,7 +9,6 @@ const features = [
   { icon: "💬", title: "Text to Speech", description: "Turn viewer messages into part of the show with interactive text and voice." },
   { icon: "🎙️", title: "Voice Messages", description: "Let your community become part of the action with audio interactions." },
   { icon: "🔊", title: "Soundboard", description: "Bring unexpected sounds and memorable moments straight into your stream." },
-  { icon: "✦", title: "Stickers", description: "Give your audience a visual way to react and make their presence felt." },
   { icon: "◉", title: "Spin the Wheel", description: "Add an element of chance and let your viewers influence what happens next." },
   { icon: "🎯", title: "Live Challenges", description: "Turn ordinary gameplay into a shared experience with viewer-triggered tasks." },
 ];
@@ -198,7 +197,7 @@ useEffect(() => {
           <div className="ss-marquee-track">
             {Array.from({ length: 2 }, (_, group) => (
               <div className="flex shrink-0 items-center gap-8 px-4" key={group}>
-                {["TEXT", "AUDIO", "SOUNDBOARD", "STICKERS", "SPIN THE WHEEL", "LIVE TASKS"].map((item) => (
+                {["TEXT", "AUDIO", "SOUNDBOARD", "SPIN THE WHEEL", "LIVE TASKS"].map((item) => (
                   <span key={item} className="flex items-center gap-8 text-xs font-medium tracking-[0.22em] text-white/45">
                     {item}<span className="ss-mint text-base">✳</span>
                   </span>
@@ -284,7 +283,7 @@ useEffect(() => {
               ["A", "Alex", "Sent a message", "💬"],
               ["M", "Morgan", "Triggered a sound", "🔊"],
               ["J", "Jamie", "Started a challenge", "🎯"],
-              ["R", "Riley", "Dropped a sticker", "✦"],
+              ["R", "Riley", "Sent an emoji reaction", "😀"],
             ].map(([initial, name, action, icon], i) => (
               <div key={name} className="ss-activity-row flex items-center gap-4 py-5" style={{ animationDelay: `${i * 0.12}s` }}>
                 <span className="ss-avatar">{initial}</span>
@@ -365,19 +364,17 @@ useEffect(() => {
             Sync your stream. Amplify every moment.
           </p>
 
-          <PoweredByLumvik />
-
           <div className="flex gap-5 text-sm text-white/50">
             <a href="#features" className="transition hover:text-white">Features</a>
             <a href="#faq" className="transition hover:text-white">FAQ</a>
             <Link href="/login" className="transition hover:text-white">Login</Link>
           </div>
         </div>
+        <div className="mx-auto max-w-7xl">
+          <PoweredByLumvik variant="footer" />
+        </div>
         <p className="mx-auto mt-7 max-w-7xl text-xs text-white/30">
-          © {new Date().getFullYear()} StreamLounge. All rights reserved. · Designed, built and powered by{" "}
-          <a href="https://lumvik-solutions.vercel.app" target="_blank" rel="noopener noreferrer" className="underline-offset-2 transition hover:text-white hover:underline">
-            Lumvik Solutions
-          </a>
+          © {new Date().getFullYear()} StreamLounge. All rights reserved.
         </p>
       </footer>
     </main>

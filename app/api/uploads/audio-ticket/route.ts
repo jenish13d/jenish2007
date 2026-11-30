@@ -16,7 +16,7 @@ import {
   INTERACTION_AUDIO_BUCKET,
   extensionForAudioMime,
 } from "@/lib/storage/soundboard";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 import { audioUploadTicketSchema, fieldErrors } from "@/lib/validation/schemas";
 
 /**
@@ -67,7 +67,7 @@ export const POST = withErrorHandling("uploads/audio-ticket", async (request: Re
   }
 
   const { creatorId } = authorization.claims;
-  const supabase = getSupabaseServiceClient();
+  const supabase = getServiceClient();
 
   const { data: profile, error: profileError } = await supabase
     .from("creator_profiles")

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { authClient } from "@/lib/platform/browser";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 const features = [
@@ -16,7 +16,6 @@ const features = [
 ];
 
 export default function SignupClient() {
-  const supabase = getSupabaseBrowserClient();
   const router = useRouter();
 
   const [creatorName, setCreatorName] = useState("");
@@ -42,34 +41,35 @@ export default function SignupClient() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
 
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signUp({
+      const { error } = await authClient.signUp.email({
         email: email.trim(),
         password,
-        options: {
-          data: { creator_name: creatorName.trim() },
-        },
+        name: creatorName.trim(),
+        // The confirmation link signs the creator in and lands here.
+        callbackURL: "/dashboard",
       });
 
       if (error) {
-        setError(error.message);
+        setError(
+          error.code === "USER_ALREADY_EXISTS" || error.status === 422
+            ? "An account with this email already exists. Sign in instead."
+            : error.message || "Could not create your account.",
+        );
         return;
       }
 
-      if (data.user) {
-        setSuccess(
-          "Your account has been created. Check your email if verification is required."
-        );
-
-        setTimeout(() => router.push("/login"), 2500);
-      }
+      setSuccess(
+        "Your account has been created. Check your email and click the confirmation link to continue."
+      );
+      setTimeout(() => router.push("/login"), 4000);
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -213,11 +213,11 @@ export default function SignupClient() {
                     minLength={6}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder="At least 6 characters"
+                    placeholder="At least 8 characters"
                     required
                   />
                   <small className="ss-new-hint">
-                    Use at least 6 characters.
+                    Use at least 8 characters.
                   </small>
                 </div>
 
@@ -273,7 +273,7 @@ export default function SignupClient() {
           </p>
 
           <div style={{ marginTop: 16, display: "flex", justifyContent: "center" }}>
-            <PoweredByLumvik variant="compact" />
+            <PoweredByLumvik />
           </div>
         </div>
       </section>

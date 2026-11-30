@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { PlatformClient as SupabaseClient } from "@/lib/platform/server";
 
 import type {
   CreatorSubmission,
@@ -77,6 +77,9 @@ export async function insertPaidSubmission(
     return { status: "error", message: error.message };
   }
 
+  if (!data) {
+    return { status: "error", message: "The submission was not returned after insert." };
+  }
   return { status: "created", submission: data };
 }
 

@@ -1,7 +1,8 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { publicEnv } from "@/lib/env";
+import { safeNextPath } from "@/lib/http/safe-redirect";
+import { getAuth } from "@/lib/platform/auth";
+import type { ClientAuth } from "@/lib/platform/auth-state";
 
 /**
  * Session refresh and route protection.
@@ -11,9 +12,8 @@ import { publicEnv } from "@/lib/env";
  * configurable.
  *
  * Two jobs:
- *   1. Refresh the Supabase session cookie on navigation, so a creator is not
- *      logged out mid-session. Server Components cannot write cookies, so this
- *      is the only place the refresh can be persisted.
+ *   1. Validate the session cookie against the database (Better Auth), so a
+ *      revoked or expired session is not treated as signed in.
  *   2. Keep unauthenticated visitors out of the dashboard. This is a redirect
  *      for the sake of the user experience and is NOT the authorisation
  *      boundary — every API route re-checks the session, and RLS is the real
@@ -21,59 +21,92 @@ import { publicEnv } from "@/lib/env";
  *      on for access control.
  */
 
-const PROTECTED_PREFIXES = ["/dashboard", "/creator"] as const;
+const PROTECTED_PREFIXES = ["/dashboard", "/creator", "/admin", "/me"] as const;
 const AUTH_PAGES = ["/login", "/signup"] as const;
 
-export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+/** Old links that should keep working. */
+const LEGACY_REDIRECTS: Record<string, string> = {
+  "/dashboard/settings": "/dashboard/interactions",
+};
 
-  // Without configuration there is no session to refresh and nothing useful to
-  // do; let the request through and let the page report the misconfiguration.
-  if (!publicEnv.supabaseUrl || !publicEnv.supabasePublishableKey) {
+/**
+ * Segment-aware prefix match. A plain `startsWith("/creator")` also matched
+ * public creator pages such as `/creator_a` or `/meera`, sending their viewers
+ * to the login screen.
+ */
+export function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+const PROXY_AUTH_TIMEOUT_MS = 5_000;
+
+async function resolveSession(request: NextRequest): Promise<ClientAuth> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const session = await Promise.race([
+      getAuth().api.getSession({ headers: request.headers }),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("auth timeout")), PROXY_AUTH_TIMEOUT_MS);
+      }),
+    ]);
+    if (!session?.user) return { status: "signed_out" };
+    const u = session.user;
+    return {
+      status: "signed_in",
+      user: {
+        id: u.id,
+        email: u.email,
+        email_confirmed_at: u.emailVerified ? new Date(u.updatedAt).toISOString() : null,
+        user_metadata: { creator_name: u.name },
+      },
+    };
+  } catch {
+    // Database or network trouble is NOT "signed out": redirecting on it is
+    // what created the dashboard <-> login loop. The page re-checks.
+    return { status: "error", message: "auth unavailable" };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  const legacy = LEGACY_REDIRECTS[pathname];
+  if (legacy) {
+    const target = request.nextUrl.clone();
+    target.pathname = legacy;
+    return NextResponse.redirect(target, 308);
+  }
+
+  const isAuthPage = AUTH_PAGES.includes(pathname as (typeof AUTH_PAGES)[number]);
+  const isProtected = isProtectedPath(pathname);
+
+  const response = NextResponse.next({ request });
+
+  // Public pages (home, creator pages, LoungeBoard) never need the auth
+  // round trip.
+  if (!isAuthPage && !isProtected) {
     return response;
   }
 
-  const supabase = createServerClient(
-    publicEnv.supabaseUrl,
-    publicEnv.supabasePublishableKey,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          for (const { name, value } of cookiesToSet) {
-            request.cookies.set(name, value);
-          }
-          response = NextResponse.next({ request });
-          for (const { name, value, options } of cookiesToSet) {
-            response.cookies.set(name, value, options);
-          }
-        },
-      },
-    },
-  );
+  // A visitor with no session cookie at all is signed out; skip the lookup.
+  const hasCookie = request.cookies.getAll().some((c) => c.name.startsWith("streamlounge.session_token") || c.name.startsWith("__Secure-streamlounge.session_token"));
+  const auth: ClientAuth = hasCookie ? await resolveSession(request) : { status: "signed_out" };
 
-  // getUser, not getSession: this validates the token with the auth server
-  // rather than trusting the cookie's contents.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { pathname } = request.nextUrl;
-
-  if (!user && PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+  if (auth.status === "signed_out" && isProtected) {
     const target = request.nextUrl.clone();
     target.pathname = "/login";
-    target.searchParams.set("next", pathname);
+    target.search = "";
+    target.searchParams.set("next", pathname + request.nextUrl.search);
     return NextResponse.redirect(target);
   }
 
-  if (user && AUTH_PAGES.includes(pathname as (typeof AUTH_PAGES)[number])) {
-    const target = request.nextUrl.clone();
-    target.pathname = "/dashboard";
-    target.search = "";
-    return NextResponse.redirect(target);
+  if (auth.status === "signed_in" && isAuthPage) {
+    let next = safeNextPath(request.nextUrl.searchParams.get("next"));
+    // Never bounce back onto an auth page (that would loop).
+    if (AUTH_PAGES.some((page) => next === page || next.startsWith(`${page}?`))) next = "/dashboard";
+    return NextResponse.redirect(new URL(next, request.url));
   }
 
   return response;
@@ -81,14 +114,16 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   /**
-   * Skips static assets and the OBS overlay.
-   *
-   * The overlay is excluded deliberately: it is authorised by its own overlay
-   * key, it polls continuously, and it must keep working in an OBS browser
-   * source that holds no Supabase session. Running a session refresh against it
-   * on every poll would be pure overhead.
+   * Only pages that need a session decision run the proxy. The OBS overlay,
+   * webhooks, static assets and public creator pages are skipped entirely.
+   * API routes validate the session themselves.
    */
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|obs|overlay|api/overlay|api/payments/webhook|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3|webm)$).*)",
+    "/dashboard/:path*",
+    "/creator/:path*",
+    "/admin/:path*",
+    "/me/:path*",
+    "/login",
+    "/signup",
   ],
 };

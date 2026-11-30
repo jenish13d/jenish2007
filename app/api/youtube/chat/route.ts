@@ -7,7 +7,7 @@ import {
   clientIdentifier,
   consume,
 } from "@/lib/security/rate-limit";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 
 /**
  * GET /api/youtube/chat
@@ -30,7 +30,7 @@ export const GET = withErrorHandling("youtube/chat", async (request: Request) =>
     });
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -39,7 +39,7 @@ export const GET = withErrorHandling("youtube/chat", async (request: Request) =>
     return apiError("unauthorized", "Sign in to read your live chat.");
   }
 
-  const auth = await authorizedClientForCreator(supabase, user.id);
+  const auth = await authorizedClientForCreator(user.id);
   if (!auth) {
     return apiSuccess({
       connected: false,

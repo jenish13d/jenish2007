@@ -9,7 +9,7 @@ import {
   createOAuthClient,
   generateOAuthState,
 } from "@/lib/integrations/youtube";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 
 /**
  * GET /api/auth/youtube/start
@@ -23,7 +23,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export async function GET() {
   const base = appBaseUrl();
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

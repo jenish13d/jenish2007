@@ -131,4 +131,12 @@ export const RATE_LIMITS = {
   creatorWrite: { limit: 60, windowMs: 60_000 },
   /** Signed upload URL issuance for viewer voice notes. */
   uploadTicket: { limit: 12, windowMs: 60_000 },
+  /** Owner/admin panel reads and writes. */
+  admin: { limit: 120, windowMs: 60_000 },
+  /** Withdrawal requests. */
+  payoutRequest: { limit: 5, windowMs: 60_000 },
+  /** Browser data bridge (/api/db): page loads issue several queries each. */
+  dataBridge: { limit: 300, windowMs: 60_000 },
+  /** Browser storage operations (sign, list, remove, upload tokens). */
+  storageOp: { limit: 120, windowMs: 60_000 },
 } as const satisfies Record<string, RateLimitRule>;
