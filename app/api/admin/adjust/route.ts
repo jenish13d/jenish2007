@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/lib/admin/guard";
 import { apiError, apiSuccess, readJsonBody, withErrorHandling } from "@/lib/http/responses";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,7 @@ export const POST = withErrorHandling("admin/adjust", async (request: Request) =
   if (!body.ok) return body.response;
   const parsed = schema.safeParse(body.value);
   if (!parsed.success) return apiError("validation_failed", "Check the amount, give a reason, and type ADJUST to confirm.");
-  const { data, error } = await getSupabaseServiceClient().rpc("sl_admin_adjust_creator", {
+  const { data, error } = await getServiceClient().rpc("sl_admin_adjust_creator", {
     p_admin: gate.ctx.userId, p_creator: parsed.data.creator_id,
     p_amount_paise: parsed.data.amount_paise, p_reason: parsed.data.reason,
   });

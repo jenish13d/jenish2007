@@ -14,7 +14,7 @@ import {
   clientIdentifier,
   consume,
 } from "@/lib/security/rate-limit";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 import { paymentAlreadyRedeemed } from "@/lib/submissions/repository";
 import { fieldErrors, verifyPaymentSchema } from "@/lib/validation/schemas";
 
@@ -86,7 +86,7 @@ export const POST = withErrorHandling("payments/verify", async (request: Request
   // Reported so the client can show "already submitted" rather than driving the
   // viewer into a duplicate attempt. It is advisory only — the authoritative
   // check is the unique index at insert time.
-  const service = getSupabaseServiceClient();
+  const service = getServiceClient();
   const alreadyRedeemed = await paymentAlreadyRedeemed(service, paymentId);
 
   // Record the money in the ledger now that Razorpay has confirmed the capture.

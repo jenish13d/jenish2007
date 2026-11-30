@@ -1,13 +1,13 @@
 import { requireAdmin } from "@/lib/admin/guard";
 import { apiError, apiSuccess, withErrorHandling } from "@/lib/http/responses";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 
 export const dynamic = "force-dynamic";
 
 export const GET = withErrorHandling("admin/audit", async (request: Request) => {
   const gate = await requireAdmin(request);
   if (!gate.ok) return gate.response;
-  const { data, error } = await getSupabaseServiceClient()
+  const { data, error } = await getServiceClient()
     .from("admin_audit_log")
     .select("id, admin_id, action, target_type, target_id, reason, before, after, created_at")
     .order("created_at", { ascending: false })

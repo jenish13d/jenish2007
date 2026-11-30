@@ -13,7 +13,7 @@ import {
   clientIdentifier,
   consume,
 } from "@/lib/security/rate-limit";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 import {
   createSoundSchema,
   fieldErrors,
@@ -36,7 +36,7 @@ import {
  */
 
 async function requireCreator() {
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -2,14 +2,14 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/lib/admin/guard";
 import { apiError, apiSuccess, readJsonBody, withErrorHandling } from "@/lib/http/responses";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 
 export const dynamic = "force-dynamic";
 
 export const GET = withErrorHandling("admin/settings#GET", async (request: Request) => {
   const gate = await requireAdmin(request);
   if (!gate.ok) return gate.response;
-  const { data, error } = await getSupabaseServiceClient().from("platform_settings").select("*").maybeSingle();
+  const { data, error } = await getServiceClient().from("platform_settings").select("*").maybeSingle();
   if (error) return apiError("internal_error", "Could not load settings.");
   return apiSuccess({ settings: data, role: gate.ctx.role });
 });
@@ -40,7 +40,7 @@ export const PATCH = withErrorHandling("admin/settings#PATCH", async (request: R
   if (!parsed.success || Object.keys(parsed.data.changes).length === 0) {
     return apiError("validation_failed", "Choose at least one change and give a reason (10+ characters).");
   }
-  const { data, error } = await getSupabaseServiceClient().rpc("sl_admin_update_settings", {
+  const { data, error } = await getServiceClient().rpc("sl_admin_update_settings", {
     p_admin: gate.ctx.userId, p_changes: parsed.data.changes, p_reason: parsed.data.reason,
   });
   if (error) return apiError("validation_failed", error.message.replace(/^.*?:\s*/, ""));

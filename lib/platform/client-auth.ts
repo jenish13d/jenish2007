@@ -1,4 +1,4 @@
-import { getSupabaseBrowserClient } from "./browser.ts";
+import { getBrowserClient } from "./browser.ts";
 
 /**
  * Resolves the browser session into one of three states.
@@ -17,7 +17,7 @@ export async function resolveClientAuth(timeoutMs = 12_000): Promise<ClientAuth>
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const result = await Promise.race([
-      getSupabaseBrowserClient().auth.getUser(),
+      getBrowserClient().auth.getUser(),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("auth timeout")), timeoutMs);
       }),

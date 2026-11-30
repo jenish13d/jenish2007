@@ -4,13 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { authClient } from "@/lib/platform/browser";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 /**
- * Reached from the password-reset email via /auth/callback, which has already
- * exchanged the email link for a session. The signed-in user sets a new
- * password here.
+ * Reached from the password-reset email. Better Auth checks the emailed link
+ * and redirects here with ?token=… (or ?error=INVALID_TOKEN when it has expired
+ * or was already used). The token is single-use and valid for one hour.
  */
 export default function ResetPasswordClient() {
   const router = useRouter();
@@ -33,20 +33,26 @@ export default function ResetPasswordClient() {
       return;
     }
 
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+    if (!token || params.get("error")) {
+      setError("This reset link has expired or was already used. Request a new one from the sign-in page.");
+      return;
+    }
+
     setLoading(true);
     try {
-      const supabase = getSupabaseBrowserClient();
-      const { error: updateError } = await supabase.auth.updateUser({ password });
-      if (updateError) {
+      const { error: resetError } = await authClient.resetPassword({ newPassword: password, token });
+      if (resetError) {
         setError(
-          updateError.message.toLowerCase().includes("session")
-            ? "This reset link has expired. Request a new one from the sign-in page."
-            : updateError.message,
+          resetError.code === "INVALID_TOKEN" || resetError.status === 400
+            ? "This reset link has expired or was already used. Request a new one from the sign-in page."
+            : resetError.message || "Could not update your password.",
         );
         return;
       }
       setDone(true);
-      setTimeout(() => router.push("/dashboard"), 1500);
+      setTimeout(() => router.push("/login"), 1500);
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -69,7 +75,7 @@ export default function ResetPasswordClient() {
         <h1 className="text-xl font-semibold">Choose a new password</h1>
 
         {done ? (
-          <p className="text-sm text-emerald-300">Password updated. Taking you to your dashboard…</p>
+          <p className="text-sm text-emerald-300">Password updated. Taking you to sign in…</p>
         ) : (
           <>
             <label className="block text-sm">

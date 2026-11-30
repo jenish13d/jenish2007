@@ -5,7 +5,8 @@ import Link from "next/link";
 
 import { Stat, apiJson, d, formatRupees } from "@/app/component/studio/StudioShell";
 import { STUDIO_CSS } from "@/app/component/studio/theme";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { authClient } from "@/lib/platform/browser";
+import { qrSvg } from "@/lib/qr/svg";
 
 type Overview = {
   creators_total: number; creators_public: number; creators_active_30d: number; viewers_registered: number;
@@ -155,42 +156,42 @@ export default function AdminClient() {
   );
 }
 
-function MfaGate({ enrolled, onVerified, notify }: { enrolled: boolean; onVerified: () => void; notify: (t: string, tone: "success" | "error") => void }) {
-  const [factorId, setFactorId] = useState<string | null>(null);
-  const [qr, setQr] = useState<string | null>(null);
+function MfaGate({ onVerified, notify }: { enrolled: boolean; onVerified: () => void; notify: (t: string, tone: "success" | "error") => void }) {
+  // Step 1: confirm the password to create the authenticator secret.
+  // Step 2: scan the QR and enter a code; the first valid code switches
+  // two-step on for this account and keeps this session.
+  const [password, setPassword] = useState("");
+  const [qrMarkup, setQrMarkup] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
+  const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    (async () => {
-      const supabase = getSupabaseBrowserClient();
-      const { data } = await supabase.auth.mfa.listFactors();
-      const verified = data?.totp?.find((f: { id: string; status: string }) => f.status === "verified");
-      if (verified) {
-        setFactorId(verified.id);
-        return;
-      }
-      if (!enrolled) {
-        const { data: enroll, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `StreamLounge admin ${Date.now()}` });
-        if (error || !enroll) {
-          notify(error?.message || "Could not start two-factor setup.", "error");
-          return;
-        }
-        setFactorId(enroll.id);
-        setQr(enroll.totp.qr_code);
-        setSecret(enroll.totp.secret);
-      }
-    })();
-  }, [enrolled, notify]);
+  async function start() {
+    if (!password) {
+      notify("Enter your account password to set up two-step sign-in.", "error");
+      return;
+    }
+    setBusy(true);
+    const { data, error } = await authClient.twoFactor.enable({ password, issuer: "StreamLounge" });
+    setBusy(false);
+    if (error || !data?.totpURI) {
+      notify(error?.message || "Could not start two-factor setup.", "error");
+      return;
+    }
+    setQrMarkup(qrSvg(data.totpURI, { border: 2, dark: "#0A2137", light: "#FFFFFF" }));
+    setSecret(new URL(data.totpURI).searchParams.get("secret"));
+    setBackupCodes(data.backupCodes ?? []);
+    setPassword("");
+  }
 
   async function verify() {
-    if (!factorId || !/^\d{6}$/.test(code)) {
+    if (!/^\d{6}$/.test(code)) {
       notify("Enter the 6-digit code from your authenticator app.", "error");
       return;
     }
     setBusy(true);
-    const { error } = await getSupabaseBrowserClient().auth.mfa.challengeAndVerify({ factorId, code });
+    const { error } = await authClient.twoFactor.verifyTotp({ code, trustDevice: false });
     setBusy(false);
     if (error) notify("That code didn't match. Try the next one.", "error");
     else onVerified();
@@ -200,29 +201,55 @@ function MfaGate({ enrolled, onVerified, notify }: { enrolled: boolean; onVerifi
     <section className="st-glass st-rise mx-auto max-w-md p-8" style={d(60)}>
       <h1 className="st-h2 !text-2xl">Two-factor verification</h1>
       <p className="st-muted mt-2 text-sm leading-6">
-        The owner console handles money and private data, so every session needs a code from an authenticator app
-        (Google Authenticator, 1Password, Authy).
+        The owner console handles money and private data, so the owner account signs in with a code from an
+        authenticator app (Google Authenticator, 1Password, Authy) as well as the password.
       </p>
-      {qr && (
-        <div className="mt-6 rounded-2xl bg-white p-4">
-          {/* Supabase returns the QR as an SVG data URL. */}
-          <img src={qr} alt="Scan this QR code with your authenticator app" className="mx-auto h-48 w-48" />
-        </div>
+
+      {!qrMarkup ? (
+        <>
+          <label className="st-label mt-6" htmlFor="mfa-password">Account password</label>
+          <input
+            id="mfa-password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="st-field w-full"
+          />
+          <button type="button" onClick={start} disabled={busy} className="st-btn-mint mt-5 w-full">
+            {busy ? "Preparing…" : "Set up two-step sign-in"}
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="mt-6 rounded-2xl bg-white p-4">
+            {/* qrSvg emits only numeric path data and validated colours. */}
+            <div className="mx-auto h-48 w-48 [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qrMarkup }} />
+          </div>
+          {secret && <p className="st-muted mt-3 break-all text-center text-xs">Or enter this key: <code className="text-white">{secret}</code></p>}
+          {backupCodes.length > 0 && (
+            <div className="mt-4 rounded-xl border border-white/10 p-3">
+              <p className="st-muted text-xs">Backup codes — store them somewhere safe. Each works once if you lose your phone.</p>
+              <p className="mt-2 grid grid-cols-2 gap-1 font-mono text-xs text-white">
+                {backupCodes.map((c) => <span key={c}>{c}</span>)}
+              </p>
+            </div>
+          )}
+          <label className="st-label mt-6" htmlFor="totp">6-digit code</label>
+          <input
+            id="totp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            className="st-field w-full text-center text-2xl tracking-[.4em]"
+          />
+          <button type="button" onClick={verify} disabled={busy} className="st-btn-mint mt-5 w-full">
+            {busy ? "Checking…" : "Verify"}
+          </button>
+        </>
       )}
-      {secret && <p className="st-muted mt-3 break-all text-center text-xs">Or enter this key: <code className="text-white">{secret}</code></p>}
-      <label className="st-label mt-6" htmlFor="totp">6-digit code</label>
-      <input
-        id="totp"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={6}
-        value={code}
-        onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-        className="st-field w-full text-center text-2xl tracking-[.4em]"
-      />
-      <button type="button" onClick={verify} disabled={busy} className="st-btn-mint mt-5 w-full">
-        {busy ? "Checking…" : "Verify"}
-      </button>
     </section>
   );
 }

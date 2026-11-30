@@ -10,7 +10,7 @@ import {
   clientIdentifier,
   consume,
 } from "@/lib/security/rate-limit";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 import { fieldErrors, updateProfileSchema } from "@/lib/validation/schemas";
 
 /**
@@ -23,7 +23,7 @@ import { fieldErrors, updateProfileSchema } from "@/lib/validation/schemas";
  */
 
 export const GET = withErrorHandling("creator/profile#GET", async () => {
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -69,7 +69,7 @@ export const PATCH = withErrorHandling(
       });
     }
 
-    const supabase = await createSupabaseServerClient();
+    const supabase = await getServerClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

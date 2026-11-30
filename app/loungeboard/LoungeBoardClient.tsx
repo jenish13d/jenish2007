@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { formatRupees } from "@/app/component/studio/StudioShell";
 import { STUDIO_CSS } from "@/app/component/studio/theme";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getBrowserClient } from "@/lib/platform/browser";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 type Scope = "global" | "continent" | "country" | "state" | "district" | "city";
@@ -47,7 +47,7 @@ export default function LoungeBoardClient() {
   useEffect(() => {
     if (scope === "global") return;
     let alive = true;
-    getSupabaseBrowserClient()
+    getBrowserClient()
       .rpc("sl_loungeboard_locations", { p_scope: scope })
       .then(({ data }: { data: unknown }) => {
         if (!alive) return;
@@ -62,7 +62,7 @@ export default function LoungeBoardClient() {
 
   useEffect(() => {
     let alive = true;
-    getSupabaseBrowserClient()
+    getBrowserClient()
       .rpc("sl_loungeboard", { p_scope: scope, p_value: scope === "global" ? null : place || null, p_period: period, p_limit: 50 })
       .then(({ data }: { data: unknown }) => {
         if (alive) setRows((data ?? []) as Row[]);

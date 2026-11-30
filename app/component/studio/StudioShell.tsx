@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import DashboardSidebar from "@/app/component/DashboardSidebar";
 import LoadError from "@/app/component/LoadError";
 import StreamLoader from "@/app/component/StreamLoader";
-import { loginUrl, resolveClientAuth } from "@/lib/supabase/client-auth";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
+import { getBrowserClient } from "@/lib/platform/browser";
 
 import { STUDIO_CSS } from "./theme";
 
@@ -48,7 +48,7 @@ export function useStudioSession(nextPath: string) {
       }
       let creatorName = "Creator";
       try {
-        const { data: profile } = await getSupabaseBrowserClient()
+        const { data: profile } = await getBrowserClient()
           .from("creator_profiles")
           .select("creator_name")
           .eq("id", auth.user.id)
@@ -126,7 +126,7 @@ export function StudioShell({
         creatorName={session.creatorName}
         email={session.email}
         onSignOut={async () => {
-          await getSupabaseBrowserClient().auth.signOut();
+          await getBrowserClient().auth.signOut();
           router.push("/login");
         }}
       />

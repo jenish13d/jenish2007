@@ -9,8 +9,8 @@ import {
   oauthStateMatches,
   storeYoutubeTokens,
 } from "@/lib/integrations/youtube";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServerClient } from "@/lib/platform/server";
+import { getServiceClient } from "@/lib/platform/server";
 
 /**
  * GET /api/auth/youtube/callback
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   const base = appBaseUrl();
   const { searchParams } = new URL(request.url);
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -128,7 +128,7 @@ export async function GET(request: Request) {
 
   // Channel display fields are cached on the profile so the public page does
   // not call the YouTube API on every visit.
-  const { error: profileError } = await getSupabaseServiceClient()
+  const { error: profileError } = await getServiceClient()
     .from("creator_profiles")
     .update({
       youtube_connected: true,

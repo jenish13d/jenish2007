@@ -4,7 +4,7 @@ import { MissingConfigError, integrationStatus } from "@/lib/env";
 import { apiError, apiSuccess, readJsonBody } from "@/lib/http/responses";
 import { clearYoutubeConnection } from "@/lib/integrations/youtube";
 import { disconnect, isPlatform } from "@/lib/integrations/platforms";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 
 /**
  * GET    /api/creator/connections — connection status (never tokens) plus
@@ -12,7 +12,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  * DELETE /api/creator/connections — { platform } disconnects and revokes.
  */
 export async function GET() {
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -27,9 +27,9 @@ export async function GET() {
   return apiSuccess({
     connections: data ?? [],
     available: {
-      youtube: status.youtube && status.serviceRole && status.tokenEncryption,
-      twitch: status.twitch && status.serviceRole && status.tokenEncryption,
-      kick: status.kick && status.serviceRole && status.tokenEncryption,
+      youtube: status.youtube && status.database && status.tokenEncryption,
+      twitch: status.twitch && status.database && status.tokenEncryption,
+      kick: status.kick && status.database && status.tokenEncryption,
     },
   });
 }
@@ -37,7 +37,7 @@ export async function GET() {
 const bodySchema = z.object({ platform: z.enum(["youtube", "twitch", "kick"]) }).strict();
 
 export async function DELETE(request: Request) {
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getBrowserClient } from "@/lib/platform/browser";
 
 import LivePreview from "@/app/component/LivePreview";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
@@ -267,7 +267,7 @@ function PublicSoundImage({ sound }: { sound: SoundboardSound }) {
     async function loadImage() {
       if (!sound.image_path) return;
 
-      const { data, error } = await getSupabaseBrowserClient()
+      const { data, error } = await getBrowserClient()
         .storage.from("soundboard-images")
         .createSignedUrl(sound.image_path, 3600);
 
@@ -318,7 +318,7 @@ function allowedAudioMime(reported: string): string {
 }
 
 export default function CreatorPage() {
-  const supabase = getSupabaseBrowserClient();
+  const supabase = getBrowserClient();
   const params = useParams();
 
   const username = cleanUsername(params?.username);

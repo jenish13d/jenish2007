@@ -24,7 +24,7 @@ import {
   signInteractionAudio,
   signStickerImage,
 } from "@/lib/storage/soundboard";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 import {
   claimNextOverlayEvent,
   completeOverlayEvent,
@@ -77,7 +77,7 @@ export const GET = withErrorHandling("overlay/event#GET", async (request: Reques
     });
   }
 
-  const supabase = getSupabaseServiceClient();
+  const supabase = getServiceClient();
 
   // Looked up by the key itself, which is indexed and unique. The key is the
   // identifier here; no username is involved.
@@ -239,7 +239,7 @@ export const POST = withErrorHandling("overlay/event#POST", async (request: Requ
   }
 
   const { id, token, status, error: playbackError } = parsed.data;
-  const supabase = getSupabaseServiceClient();
+  const supabase = getServiceClient();
 
   const { data: submission, error: fetchError } = await supabase
     .from("creator_submissions")

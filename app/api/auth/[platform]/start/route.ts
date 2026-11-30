@@ -8,7 +8,7 @@ import {
   encodePending,
   isPlatform,
 } from "@/lib/integrations/platforms";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 
 /** GET /api/auth/{twitch|kick}/start — begins the consent flow. */
 export async function GET(_request: Request, ctx: { params: Promise<{ platform: string }> }) {
@@ -18,7 +18,7 @@ export async function GET(_request: Request, ctx: { params: Promise<{ platform: 
     return NextResponse.redirect(new URL("/dashboard/stream-kit", base));
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

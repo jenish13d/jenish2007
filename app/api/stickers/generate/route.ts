@@ -19,7 +19,7 @@ import {
   STICKER_IMAGE_BUCKET,
   stickerPathFor,
 } from "@/lib/storage/soundboard";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 import { fieldErrors, stickerSchema } from "@/lib/validation/schemas";
 
 /**
@@ -72,7 +72,7 @@ export const POST = withErrorHandling("stickers/generate", async (request: Reque
     });
   }
 
-  const supabase = getSupabaseServiceClient();
+  const supabase = getServiceClient();
 
   const claimed = await claimAiGeneration(
     supabase,

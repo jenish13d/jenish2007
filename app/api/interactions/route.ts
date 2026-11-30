@@ -26,8 +26,8 @@ import {
   resolveSoundForCreator,
   stickerPathFor,
 } from "@/lib/storage/soundboard";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServerClient } from "@/lib/platform/server";
+import { getServiceClient } from "@/lib/platform/server";
 import {
   attachContentToRecoveredSubmission,
   insertPaidSubmission,
@@ -41,7 +41,7 @@ import { fieldErrors, submitInteractionSchema } from "@/lib/validation/schemas";
 
 /** Creator-scoped read. RLS confines the result to the caller's own rows. */
 export const GET = withErrorHandling("interactions#GET", async () => {
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
     error: authError,
@@ -113,7 +113,7 @@ export const POST = withErrorHandling("interactions#POST", async (request: Reque
   // Privileged client: this insert runs for an anonymous viewer, so there is no
   // session for RLS to authorise. Authorisation is the verified payment token
   // checked above.
-  const service = getSupabaseServiceClient();
+  const service = getServiceClient();
 
   const { data: profile, error: profileError } = await service
     .from("creator_profiles")
@@ -150,7 +150,7 @@ export const POST = withErrorHandling("interactions#POST", async (request: Reque
   // Re-check availability and price at submission time. A creator may have
   // disabled the interaction or raised the price between order and submission;
   // the payment stands, but it must still buy something currently on sale.
-  const anonClient = await createSupabaseServerClient();
+  const anonClient = await getServerClient();
   const pricing = await resolvePublicPricing(
     anonClient,
     profile.username,

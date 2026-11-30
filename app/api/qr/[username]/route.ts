@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { exactIlikePattern } from "@/lib/db/like";
 import { serverEnv } from "@/lib/env";
 import { qrSvg } from "@/lib/qr/svg";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 
 /**
  * GET /api/qr/<username>  -> SVG QR code for the creator's payment link.
@@ -20,7 +20,7 @@ export async function GET(request: Request, context: { params: Promise<{ usernam
   const { username } = await context.params;
   if (!USERNAME.test(username)) return new NextResponse("Not found", { status: 404 });
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const { data } = await supabase.rpc("get_public_creator_settings", { p_username: username });
   if (!Array.isArray(data) || data.length === 0) return new NextResponse("Not found", { status: 404 });
 

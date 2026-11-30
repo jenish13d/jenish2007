@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 
 import { formatRupees } from "@/app/component/studio/StudioShell";
 import { STUDIO_CSS } from "@/app/component/studio/theme";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { loginUrl, resolveClientAuth } from "@/lib/supabase/client-auth";
+import { getBrowserClient } from "@/lib/platform/browser";
+import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
 import LoadError from "@/app/component/LoadError";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
@@ -31,7 +31,7 @@ export default function MeClient() {
   const [attempt, setAttempt] = useState(0);
 
   const fetchAll = useCallback(async () => {
-    const supabase = getSupabaseBrowserClient();
+    const supabase = getBrowserClient();
     const auth = await resolveClientAuth();
     if (auth.status !== "signed_in") return auth;
     const [p, e, pay] = await Promise.all([
@@ -69,7 +69,7 @@ export default function MeClient() {
 
   async function redeem() {
     setBusy(true);
-    const { error } = await getSupabaseBrowserClient().rpc("sl_redeem_points", { p_units: 1 });
+    const { error } = await getBrowserClient().rpc("sl_redeem_points", { p_units: 1 });
     setBusy(false);
     if (error) {
       setMessage(error.message.includes("not enough") ? "You don't have enough points yet." : "Couldn't redeem right now.");

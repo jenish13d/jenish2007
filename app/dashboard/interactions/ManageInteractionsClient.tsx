@@ -11,7 +11,7 @@ import {
   useStudioSession,
 } from "@/app/component/studio/StudioShell";
 import { INTERACTION_DEFINITIONS, INTERACTION_TYPES, type InteractionType } from "@/lib/interactions/registry";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getBrowserClient } from "@/lib/platform/browser";
 import { buildAnnouncement } from "@/lib/announcer/announce";
 
 type Preferences = {
@@ -80,7 +80,7 @@ export default function ManageInteractionsClient() {
   useEffect(() => {
     if (!session) return;
     (async () => {
-      const supabase = getSupabaseBrowserClient();
+      const supabase = getBrowserClient();
       const [prefRes, interactionsRes, pricingRes] = await Promise.all([
         apiJson<{ preferences: Preferences; platform: Platform }>("/api/creator/preferences"),
         supabase.from("creator_interactions").select("interaction_type, enabled, price, settings").eq("creator_id", session.userId),

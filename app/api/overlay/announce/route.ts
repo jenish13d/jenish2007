@@ -6,7 +6,7 @@ import { apiError, withErrorHandling } from "@/lib/http/responses";
 import { announcementFor, loadOverlayPreferences } from "@/lib/overlay/preferences";
 import { verifyOverlayToken } from "@/lib/overlay/tokens";
 import { RATE_LIMITS, clientIdentifier, consume } from "@/lib/security/rate-limit";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 
 /**
  * GET /api/overlay/announce?id=<submission>&token=<overlay token>
@@ -35,7 +35,7 @@ export const GET = withErrorHandling("overlay/announce", async (request: Request
     return apiError("upstream_unavailable", "No fallback voice is configured.", { retryable: false });
   }
 
-  const supabase = getSupabaseServiceClient();
+  const supabase = getServiceClient();
   const { data: submission } = await supabase
     .from("creator_submissions")
     .select("id, creator_id, sender_name, message, amount, interaction_type")

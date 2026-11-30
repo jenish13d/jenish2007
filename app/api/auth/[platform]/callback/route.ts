@@ -10,7 +10,7 @@ import {
   saveConnection,
   stateMatches,
 } from "@/lib/integrations/platforms";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 
 /** GET /api/auth/{twitch|kick}/callback — completes the consent flow. */
 export async function GET(request: Request, ctx: { params: Promise<{ platform: string }> }) {
@@ -27,7 +27,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ platform: s
 
   if (!isPlatform(platform)) return done("error", "unknown_platform");
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/admin/guard";
 import { apiError, apiSuccess, withErrorHandling } from "@/lib/http/responses";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const GET = withErrorHandling("admin/finance", async (request: Request) => {
   const gate = await requireAdmin(request);
   if (!gate.ok) return gate.response;
-  const db = getSupabaseServiceClient();
+  const db = getServiceClient();
   const url = new URL(request.url);
   const from = url.searchParams.get("from");
   const to = url.searchParams.get("to");

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { PlatformClient as SupabaseClient } from "@/lib/platform/server";
 
 import {
   fetchOrder,

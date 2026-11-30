@@ -6,8 +6,8 @@ import {
   clientIdentifier,
   consume,
 } from "@/lib/security/rate-limit";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServerClient } from "@/lib/platform/server";
+import { getServiceClient } from "@/lib/platform/server";
 
 /**
  * GET  /api/creator/overlay-key — the signed-in creator's OBS browser-source URL.
@@ -32,7 +32,7 @@ function overlayUrl(key: string): string {
 }
 
 export const GET = withErrorHandling("creator/overlay-key#GET", async () => {
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -41,7 +41,7 @@ export const GET = withErrorHandling("creator/overlay-key#GET", async () => {
     return apiError("unauthorized", "Sign in to see your overlay URL.");
   }
 
-  const { data, error } = await getSupabaseServiceClient()
+  const { data, error } = await getServiceClient()
     .from("creator_profiles")
     .select("overlay_key")
     .eq("id", user.id)
@@ -77,7 +77,7 @@ export const POST = withErrorHandling("creator/overlay-key#POST", async (request
     });
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -88,7 +88,7 @@ export const POST = withErrorHandling("creator/overlay-key#POST", async (request
 
   const nextKey = generateOverlayKey();
 
-  const { data, error } = await getSupabaseServiceClient()
+  const { data, error } = await getServiceClient()
     .from("creator_profiles")
     .update({ overlay_key: nextKey })
     .eq("id", user.id)

@@ -1,4 +1,4 @@
-import type { User } from "@supabase/supabase-js";
+import type { BrowserUser as User } from "./browser.ts";
 
 export type ClientAuth =
   | { status: "signed_in"; user: User }

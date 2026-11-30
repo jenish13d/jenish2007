@@ -20,7 +20,7 @@ import {
   clientIdentifier,
   consume,
 } from "@/lib/security/rate-limit";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 import { fieldErrors, ttsSchema } from "@/lib/validation/schemas";
 
 /**
@@ -68,7 +68,7 @@ export const POST = withErrorHandling("tts", async (request: Request) => {
     return apiError("validation_failed", "There is nothing to read out.");
   }
 
-  const supabase = getSupabaseServiceClient();
+  const supabase = getServiceClient();
 
   // Claimed before the billable call, so a replay collides with the primary key.
   const claimed = await claimAiGeneration(supabase, paymentId, "tts", creatorId);

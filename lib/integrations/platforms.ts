@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 
 import { serverEnv } from "../env.ts";
 import { openNullable, sealNullable, sealToken } from "../security/token-crypto.ts";
-import { getSupabaseServiceClient } from "../supabase/service.ts";
+import { getServiceClient } from "../platform/server.ts";
 
 /**
  * Twitch and Kick account connections (OAuth 2.0 authorization-code flow).
@@ -198,7 +198,7 @@ export async function saveConnection(
 ): Promise<{ error: "already_linked" | "store_failed" | null }> {
   const key = serverEnv.tokenEncryptionKey();
   const scopes = Array.isArray(tokens.scope) ? tokens.scope : (tokens.scope ?? "").split(" ").filter(Boolean);
-  const { error } = await getSupabaseServiceClient()
+  const { error } = await getServiceClient()
     .from("creator_platform_connections")
     .upsert(
       {
@@ -224,7 +224,7 @@ export async function saveConnection(
 
 /** Best-effort token revocation at the provider, then local delete. */
 export async function disconnect(creatorId: string, platform: Platform): Promise<void> {
-  const service = getSupabaseServiceClient();
+  const service = getServiceClient();
   const { data } = await service
     .from("creator_platform_connections")
     .select("access_token")

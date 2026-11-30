@@ -2,7 +2,7 @@ import { apiError, apiSuccess, withErrorHandling } from "@/lib/http/responses";
 import { overlayKeyMatches } from "@/lib/overlay/tokens";
 import { loadOverlayPreferences } from "@/lib/overlay/preferences";
 import { RATE_LIMITS, clientIdentifier, consume } from "@/lib/security/rate-limit";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 
 /**
  * GET /api/overlay/recent?key=<overlay key>
@@ -19,7 +19,7 @@ export const GET = withErrorHandling("overlay/recent", async (request: Request) 
   const limit = consume(`recent:${key.slice(0, 16)}:${clientIdentifier(request)}`, RATE_LIMITS.overlayPoll);
   if (!limit.allowed) return apiError("rate_limited", "Polling too fast.", { retryAfterSeconds: limit.retryAfterSeconds });
 
-  const supabase = getSupabaseServiceClient();
+  const supabase = getServiceClient();
   const { data: profile } = await supabase.from("creator_profiles").select("id, overlay_key").eq("overlay_key", key).maybeSingle();
   if (!profile || !overlayKeyMatches(key, profile.overlay_key)) return apiError("unauthorized", "This overlay URL is no longer valid.");
 

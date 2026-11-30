@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { Panel, StudioShell, apiJson, useStudioSession } from "@/app/component/studio/StudioShell";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getBrowserClient } from "@/lib/platform/browser";
 
 import ConnectionsPanel from "./ConnectionsPanel";
 
@@ -62,7 +62,7 @@ export default function StreamKitClient() {
     if (!session) return;
     let alive = true;
     (async () => {
-      const supabase = getSupabaseBrowserClient();
+      const supabase = getBrowserClient();
       const [{ data: profile }, key] = await Promise.all([
         supabase.from("creator_profiles").select("username, public_page_enabled").eq("id", session.userId).maybeSingle(),
         apiJson<{ overlay_url: string }>("/api/creator/overlay-key"),

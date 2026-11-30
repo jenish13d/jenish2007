@@ -4,7 +4,7 @@ import { google } from "googleapis";
 
 import { serverEnv } from "../env.ts";
 import { openNullable, sealNullable } from "../security/token-crypto.ts";
-import { getSupabaseServiceClient } from "../supabase/service.ts";
+import { getServiceClient } from "../platform/server.ts";
 
 /**
  * YouTube OAuth and Data API helpers.
@@ -131,7 +131,7 @@ export async function storeYoutubeTokens(
 ): Promise<{ error: string | null }> {
   const key = serverEnv.tokenEncryptionKey();
   const refresh = tokens.refresh_token ?? keepRefreshToken ?? null;
-  const { error } = await getSupabaseServiceClient()
+  const { error } = await getServiceClient()
     .from("creator_youtube_tokens")
     .upsert(
       {
@@ -150,7 +150,7 @@ export async function storeYoutubeTokens(
 
 /** Removes stored tokens and marks the channel disconnected. */
 export async function clearYoutubeConnection(creatorId: string): Promise<void> {
-  const service = getSupabaseServiceClient();
+  const service = getServiceClient();
   await service.from("creator_youtube_tokens").delete().eq("creator_id", creatorId);
   await service
     .from("creator_profiles")
@@ -172,7 +172,7 @@ export async function clearYoutubeConnection(creatorId: string): Promise<void> {
 export async function authorizedClientForCreator(
   creatorId: string,
 ): Promise<ReturnType<typeof createOAuthClient> | null> {
-  const { data, error } = await getSupabaseServiceClient()
+  const { data, error } = await getServiceClient()
     .from("creator_youtube_tokens")
     .select("access_token, refresh_token, expires_at")
     .eq("creator_id", creatorId)

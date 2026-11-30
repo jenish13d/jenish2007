@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { apiError, apiSuccess, readJsonBody, withErrorHandling } from "@/lib/http/responses";
 import { RATE_LIMITS, clientIdentifier, consume } from "@/lib/security/rate-limit";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 
 /**
  * GET  /api/creator/payouts — balance, earnings summary, payment and
@@ -15,7 +15,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  * refuses requests while `platform_settings.payouts_enabled` is false.
  */
 export const GET = withErrorHandling("creator/payouts#GET", async () => {
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -61,7 +61,7 @@ export const POST = withErrorHandling("creator/payouts#POST", async (request: Re
     return apiError("rate_limited", "Too many withdrawal requests.", { retryAfterSeconds: limit.retryAfterSeconds });
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

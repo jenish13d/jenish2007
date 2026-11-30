@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { loginUrl, resolveClientAuth } from "@/lib/supabase/client-auth";
+import { getBrowserClient } from "@/lib/platform/browser";
+import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
 import DashboardSidebar from "@/app/component/DashboardSidebar";
 import {
   BarChart3,
@@ -452,7 +452,7 @@ function StatCard({
 ========================================================= */
 
 export default function EarningsClient() {
-  const supabase = getSupabaseBrowserClient();
+  const supabase = getBrowserClient();
   const router = useRouter();
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);

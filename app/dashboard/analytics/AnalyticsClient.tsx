@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 import type { CSSProperties, ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { loginUrl, resolveClientAuth } from "@/lib/supabase/client-auth";
+import { getBrowserClient } from "@/lib/platform/browser";
+import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
 import DashboardSidebar from "@/app/component/DashboardSidebar";
 import StreamLoader from "@/app/component/StreamLoader";
 import {
@@ -388,7 +388,7 @@ function StatCard({
 ========================================================= */
 
 export default function AnalyticsClient() {
-  const supabase = getSupabaseBrowserClient();
+  const supabase = getBrowserClient();
   const router = useRouter();
 
   const [profile, setProfile] = useState<Profile | null>(null);

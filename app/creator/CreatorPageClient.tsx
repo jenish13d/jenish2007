@@ -2,11 +2,11 @@
 
 import { useEffect, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { useRouter } from "next/navigation";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getBrowserClient } from "@/lib/platform/browser";
 import DashboardSidebar from "@/app/component/DashboardSidebar";
 import StreamLoader from "@/app/component/StreamLoader";
 import LoadError from "@/app/component/LoadError";
-import { loginUrl, resolveClientAuth } from "@/lib/supabase/client-auth";
+import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
 
 type Profile = {
   creator_name: string;
@@ -89,7 +89,7 @@ const PARTICLES = [
 ];
 
 export default function CreatorPageClient() {
-  const supabase = getSupabaseBrowserClient();
+  const supabase = getBrowserClient();
   const router = useRouter();
 
   const [profile, setProfile] = useState<Profile>(emptyProfile);

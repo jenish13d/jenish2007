@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getBrowserClient } from "@/lib/platform/browser";
 
 /**
  * Upload limits for creator soundboard media.
@@ -32,7 +32,7 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 import DashboardSidebar from "@/app/component/DashboardSidebar";
 import StreamLoader from "@/app/component/StreamLoader";
 import LoadError from "@/app/component/LoadError";
-import { loginUrl, resolveClientAuth } from "@/lib/supabase/client-auth";
+import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
 
 type Sound = {
   id: string;
@@ -339,7 +339,7 @@ function Icon({
 ========================================================= */
 
 export default function SoundboardClient() {
-  const supabase = getSupabaseBrowserClient();
+  const supabase = getBrowserClient();
   const router = useRouter();
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -1534,7 +1534,7 @@ function SoundCard({
     setImageLoading(true);
 
     try {
-      const result = await getSupabaseBrowserClient()
+      const result = await getBrowserClient()
         .storage.from("soundboard-images")
         .createSignedUrl(sound.image_path, 3600);
 

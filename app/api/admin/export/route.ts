@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { csvCell, requireAdmin } from "@/lib/admin/guard";
 import { apiError, withErrorHandling } from "@/lib/http/responses";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,7 @@ export const GET = withErrorHandling("admin/export", async (request: Request) =>
   const spec = kind ? EXPORTS[kind] : undefined;
   if (!spec) return apiError("bad_request", "Unknown export.");
 
-  let query = getSupabaseServiceClient().from(spec.table).select(spec.columns.join(",")).order(spec.dateColumn, { ascending: true }).limit(50_000);
+  let query = getServiceClient().from(spec.table).select(spec.columns.join(",")).order(spec.dateColumn, { ascending: true }).limit(50_000);
   const from = url.searchParams.get("from");
   const to = url.searchParams.get("to");
   if (from && !Number.isNaN(Date.parse(from))) query = query.gte(spec.dateColumn, new Date(from).toISOString());

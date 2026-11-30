@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useState, type ReactNode, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getBrowserClient } from "@/lib/platform/browser";
 import DashboardSidebar from "@/app/component/DashboardSidebar";
 import StreamLoader from "@/app/component/StreamLoader";
 import LoadError from "@/app/component/LoadError";
-import { loginUrl, resolveClientAuth } from "@/lib/supabase/client-auth";
+import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
 import {
   calculateEarningsTotals,
   money,
@@ -241,7 +241,7 @@ const particles = [
 ];
 
 export default function DashboardClient() {
-  const supabase = getSupabaseBrowserClient();
+  const supabase = getBrowserClient();
   const router = useRouter();
 
   const [creatorName, setCreatorName] = useState("Creator");

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/lib/admin/guard";
 import { apiError, apiSuccess, readJsonBody, withErrorHandling } from "@/lib/http/responses";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,7 @@ export const GET = withErrorHandling("admin/payouts#GET", async (request: Reques
   const gate = await requireAdmin(request);
   if (!gate.ok) return gate.response;
   const status = new URL(request.url).searchParams.get("status");
-  let query = getSupabaseServiceClient()
+  let query = getServiceClient()
     .from("payouts")
     .select("id, creator_id, amount_paise, status, provider, provider_ref, failure_reason, requested_at, updated_at, completed_at, creator_profiles(username, creator_name)")
     .order("requested_at", { ascending: false })
@@ -40,7 +40,7 @@ export const POST = withErrorHandling("admin/payouts#POST", async (request: Requ
   if (!body.ok) return body.response;
   const parsed = transitionSchema.safeParse(body.value);
   if (!parsed.success) return apiError("validation_failed", "Give a reason (10+ characters) and confirm the action.");
-  const { data, error } = await getSupabaseServiceClient().rpc("sl_set_payout_status", {
+  const { data, error } = await getServiceClient().rpc("sl_set_payout_status", {
     p_payout_id: parsed.data.id, p_status: parsed.data.status, p_actor: gate.ctx.userId,
     p_provider_ref: null, p_reason: parsed.data.reason,
   });

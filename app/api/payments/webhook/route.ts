@@ -17,7 +17,7 @@ import {
   recordRefund,
 } from "@/lib/payments/ledger";
 import { verifyWebhookSignature } from "@/lib/payments/signatures";
-import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { getServiceClient } from "@/lib/platform/server";
 import {
   findSubmissionIdByPayment,
   insertPaidSubmission,
@@ -66,14 +66,14 @@ const RECOVERY_GRACE_MS = 10 * 60 * 1000;
 /** Health probe. Reports configuration without revealing any secret. */
 export async function GET() {
   const status = integrationStatus();
-  const ready = status.razorpayWebhook && status.serviceRole && status.razorpay;
+  const ready = status.razorpayWebhook && status.database && status.razorpay;
 
   return NextResponse.json(
     {
       endpoint: "/api/payments/webhook",
       status: ready ? "healthy" : "unconfigured",
       webhook_secret_configured: status.razorpayWebhook,
-      service_role_configured: status.serviceRole,
+      database_configured: status.database,
       razorpay_keys_configured: status.razorpay,
     },
     { status: ready ? 200 : 503 },
@@ -150,7 +150,7 @@ export const POST = withErrorHandling("payments/webhook", async (request: Reques
   if (!eventId || eventId.length > 100) {
     return NextResponse.json({ status: "rejected", reason: "missing_event_id" }, { status: 400 });
   }
-  const db = getSupabaseServiceClient();
+  const db = getServiceClient();
   const claim = await claimWebhookEvent(db, eventId, event, payload);
   if (claim === "duplicate") {
     return NextResponse.json({ status: "ok", replay: true });
@@ -171,7 +171,7 @@ export const POST = withErrorHandling("payments/webhook", async (request: Reques
 });
 
 async function handleEvent(event: string, payload: WebhookPayload): Promise<NextResponse> {
-  const supabase = getSupabaseServiceClient();
+  const supabase = getServiceClient();
 
   if (REFUND_EVENTS.has(event)) {
     const r = payload.payload?.refund?.entity;

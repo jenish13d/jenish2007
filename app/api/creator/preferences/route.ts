@@ -5,7 +5,7 @@ import {
   withErrorHandling,
 } from "@/lib/http/responses";
 import { RATE_LIMITS, clientIdentifier, consume } from "@/lib/security/rate-limit";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 import { fieldErrors } from "@/lib/validation/schemas";
 import { updatePreferencesSchema } from "@/lib/validation/preferences";
 
@@ -20,7 +20,7 @@ import { updatePreferencesSchema } from "@/lib/validation/preferences";
  */
 export const dynamic = "force-dynamic";
 
-async function platformBounds(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>) {
+async function platformBounds(supabase: Awaited<ReturnType<typeof getServerClient>>) {
   const { data } = await supabase
     .from("platform_settings")
     .select("message_limit_default, message_limit_min, message_limit_max, platform_fee_bps, gateway_fee_bearer, settlement_hold_days, min_payout_paise")
@@ -37,7 +37,7 @@ async function platformBounds(supabase: Awaited<ReturnType<typeof createSupabase
 }
 
 export const GET = withErrorHandling("creator/preferences#GET", async () => {
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return apiError("unauthorized", "Sign in to manage your interactions.");
 
@@ -58,7 +58,7 @@ export const PATCH = withErrorHandling("creator/preferences#PATCH", async (reque
     return apiError("rate_limited", "Too many changes at once.", { retryAfterSeconds: limit.retryAfterSeconds });
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return apiError("unauthorized", "Sign in to manage your interactions.");
 

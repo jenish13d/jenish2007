@@ -18,7 +18,7 @@ import {
   clientIdentifier,
   consume,
 } from "@/lib/security/rate-limit";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerClient } from "@/lib/platform/server";
 import { createOrderSchema, fieldErrors } from "@/lib/validation/schemas";
 
 /**
@@ -59,7 +59,7 @@ export const POST = withErrorHandling(
     }
 
     const { username, interaction_type: interactionType, amount } = parsed.data;
-    const supabase = await createSupabaseServerClient();
+    const supabase = await getServerClient();
 
     // The public view is the only anon-readable source of profile data, and it
     // already filters to enabled public pages.
