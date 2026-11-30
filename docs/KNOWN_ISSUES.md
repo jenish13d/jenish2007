@@ -17,20 +17,21 @@ An honest list, current as of the Neon / Better Auth / Vercel Blob switch
 | Custom domain | The client buys it and adds DNS records | Site runs on `streamlounge-rho.vercel.app`. |
 | Email from a branded address | A domain verified in Resend | Mail is sent from `streamlounge.lumvik@gmail.com` (Gmail limit ~500/day). |
 
-## 2. Content gaps (not code)
+## 2. Content
 
-- **Soundboard preset library is empty.** The interaction settings reference
-  presets (Air Horn, Bruh, Vine Boom…), but there are no preset sound files —
-  there were none in the old Supabase project either. Upload them once as
-  global presets (`soundboard_sounds` rows with `creator_id = NULL`).
+- **Soundboard presets: done (30 Nov).** Nine original sounds (Air Horn, Vine
+  Boom, Applause, Suspense, Drumroll, Sad Trombone, Rimshot, Victory, Ding) live
+  in `database/presets/` and are loaded by `scripts/seed-presets.mjs` on every
+  build (idempotent). There is no voice preset ("Bruh", "Laugh"): those need a
+  recorded or licensed clip. To add one, drop an mp3 into
+  `database/presets/sounds/`, list it in `sounds.json`, and redeploy.
 
 ## 3. Engineering follow-ups
 
-- **Commit a regenerated `package-lock.json`.** The switch was made without
-  registry access, so the lockfile was edited by hand (Supabase packages
-  removed; the four new packages are pinned exactly in `package.json`). Vercel's
-  install resolves them correctly, but `npm ci` will refuse until someone runs
-  `npm install` once on a dev machine and commits the lockfile.
+- **Commit a regenerated `package-lock.json`.** The lockfile was edited by
+  hand during the switch. Vercel installs correctly; `npm ci` refuses. Verified
+  fix (30 Nov, clean machine): `rm package-lock.json && npm install`, then
+  commit the new lockfile — `npm ci`, tsc, lint, tests and build all pass on it.
 - **Rate limits are per server instance** (`lib/security/rate-limit.ts`). Fine
   at launch volume; back them with Upstash Redis before high traffic. Better
   Auth has its own login rate limiting.
@@ -47,7 +48,17 @@ An honest list, current as of the Neon / Better Auth / Vercel Blob switch
 - Local variables in several files are still named `supabase`; they now hold the
   platform client. Rename opportunistically.
 
-## 4. What is verified
+## 4. Devices and browsers (30 Nov)
+
+Checked on the live site at 320, 360, 768 px and desktop widths: home page,
+dashboard and every studio page, with no sideways scrolling or clipped text.
+Site-wide rules in `app/globals.css` (shrinkable grid items, `dvh` full-height
+screens, no iOS zoom on form fields, wrapping links); Safari gets
+`-webkit-backdrop-filter` on all frosted-glass effects. The public creator page
+and sign-up were reviewed in code (mobile-first layouts with breakpoints) but not
+yet seen with a real public creator on a phone.
+
+## 5. What is verified
 
 On the preview deployment against the real Neon database, Blob store and Gmail:
 
