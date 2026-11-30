@@ -58,12 +58,20 @@ const PANEL_TABS = [
 ];
 
 /* Preview only. AI Stickers stay hidden from the UI. */
-const PREVIEW_INTERACTIONS = [
-  { icon: "text", title: "Text", subtitle: "Send a message", color: "#5EEAD4" },
-  { icon: "mic", title: "Audio", subtitle: "Send your voice", color: "#7C5CFF" },
-  { icon: "sound", title: "Soundboard", subtitle: "Play a sound", color: "#A78BFA" },
-  { icon: "bolt", title: "Tasks", subtitle: "Challenge creator", color: "#5EEAD4" },
-];
+// How each interaction type appears in the viewer preview. Only the ones the
+// creator has switched on (Dashboard → Configure) are shown, so the preview
+// matches the public page exactly.
+const INTERACTION_META: Record<string, { icon: string; title: string; subtitle: string; color: string }> = {
+  text: { icon: "text", title: "Text", subtitle: "Send a message", color: "#5EEAD4" },
+  audio: { icon: "mic", title: "Audio", subtitle: "Send your voice", color: "#7C5CFF" },
+  soundboard: { icon: "sound", title: "Soundboard", subtitle: "Play a sound", color: "#A78BFA" },
+  stickers: { icon: "pencil", title: "AI Sticker", subtitle: "Draw it live", color: "#7C5CFF" },
+  spin_wheel: { icon: "monitor", title: "Spin Wheel", subtitle: "Spin for a dare", color: "#A78BFA" },
+  tasks: { icon: "bolt", title: "Tasks", subtitle: "Challenge creator", color: "#5EEAD4" },
+};
+const INTERACTION_ORDER = ["text", "audio", "soundboard", "stickers", "spin_wheel", "tasks"];
+
+type PreviewInteraction = { type: string; price: number };
 
 const PARTICLES = [
   { left: "8%", top: "22%", size: 3, delay: "0s", duration: "7s" },
@@ -95,6 +103,7 @@ export default function CreatorPageClient() {
   const [publishError, setPublishError] = useState<string | null>(null);
   const [activePanel, setActivePanel] = useState("profile");
   const [mobileTab, setMobileTab] = useState<"customize" | "preview">("customize");
+  const [previewInteractions, setPreviewInteractions] = useState<PreviewInteraction[] | null>(null);
   // The desktop/mobile preview toggle was removed; the page itself stays fully responsive.
   const previewDevice = "desktop" as "desktop" | "mobile";
 
@@ -226,6 +235,18 @@ export default function CreatorPageClient() {
 
     setUserEmail(auth.user.email || "");
     setUserId(auth.user.id);
+
+    supabase
+      .from("creator_interactions")
+      .select("interaction_type, enabled, price")
+      .eq("creator_id", auth.user.id)
+      .then(({ data: rows }) => {
+        const enabled = ((rows || []) as Array<{ interaction_type: string; enabled: boolean; price: number }>)
+          .filter((r) => r.enabled && INTERACTION_META[r.interaction_type])
+          .map((r) => ({ type: r.interaction_type, price: Number(r.price || 0) }))
+          .sort((a, b) => INTERACTION_ORDER.indexOf(a.type) - INTERACTION_ORDER.indexOf(b.type));
+        setPreviewInteractions(enabled);
+      });
 
     const { data, error } = await supabase
       .from("creator_profiles")
@@ -630,9 +651,12 @@ export default function CreatorPageClient() {
 
                 {/* stats */}
                 <div className={`mt-6 grid gap-3 grid-cols-3`}>
-                  <ViewerStat value="₹0" label="Support" />
-                  <ViewerStat value="0" label="Interactions" />
-                  <ViewerStat value="LIVE" label="Status" live />
+                  <ViewerStat value={previewInteractions ? String(previewInteractions.length) : "—"} label="Ways to join" />
+                  <ViewerStat
+                    value={previewInteractions && previewInteractions.length > 0 ? `₹${Math.min(...previewInteractions.map((i) => i.price))}` : "—"}
+                    label="Starting at"
+                  />
+                  <ViewerStat value="UPI" label="& cards" />
                 </div>
 
                 {/* socials */}
@@ -659,15 +683,27 @@ export default function CreatorPageClient() {
                       <h3 className="mt-1 text-xl font-semibold tracking-[-0.035em]">Make something happen</h3>
                     </div>
                     <span className="rounded-full border border-[#5EEAD4]/20 bg-[#5EEAD4]/[0.08] px-3 py-1 text-[11px] font-medium text-[#5EEAD4]">
-                      {PREVIEW_INTERACTIONS.length} available
+                      {previewInteractions ? `${previewInteractions.length} available` : "Loading"}
                     </span>
                   </div>
 
-                  <div className={`grid gap-3 ${isMobilePreview ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-4"}`}>
-                    {PREVIEW_INTERACTIONS.map((item, i) => (
-                      <ViewerInteraction key={item.title} {...item} index={i} />
-                    ))}
-                  </div>
+                  {previewInteractions && previewInteractions.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-white/[0.12] px-5 py-6 text-center">
+                      <p className="text-sm text-[#C9D3E8]">No interactions are switched on yet.</p>
+                      <a
+                        href="/dashboard"
+                        className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#5EEAD4] hover:underline"
+                      >
+                        Turn them on in Dashboard → Configure ↗
+                      </a>
+                    </div>
+                  ) : (
+                    <div className={`grid gap-3 ${isMobilePreview ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-4"}`}>
+                      {(previewInteractions || []).map((item, i) => (
+                        <ViewerInteraction key={item.type} {...INTERACTION_META[item.type]} index={i} />
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

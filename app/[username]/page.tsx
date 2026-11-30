@@ -338,6 +338,15 @@ export default function CreatorPage() {
   // True when the signed-in owner is looking at their own private page.
   const [ownerPreview, setOwnerPreview] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  /* In-page notice instead of the browser's native alert() box. */
+  const [notice, setNotice] = useState<{ text: string; ok: boolean } | null>(null);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const alert = (text: string) => {
+    if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    setNotice({ text, ok: text.startsWith("Payment successful!") });
+    noticeTimer.current = setTimeout(() => setNotice(null), 6000);
+  };
   const [creatorInteractions, setCreatorInteractions] = useState<CreatorInteraction[]>([]);
   const [interactionsLoading, setInteractionsLoading] = useState(true);
   const [selected, setSelected] = useState<InteractionItem | null>(null);
@@ -1456,6 +1465,35 @@ export default function CreatorPage() {
         background: PAGE_BG,
       }}
     >
+      {notice &&
+        typeof document !== "undefined" &&
+        createPortal(
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-x-0 bottom-5 z-[10000] flex justify-center px-4"
+        >
+          <div
+            className={`flex max-w-md items-start gap-3 rounded-2xl border px-4 py-3 text-sm shadow-2xl backdrop-blur-xl ${
+              notice.ok
+                ? "border-[#5EEAD4]/40 bg-[#062A27]/90 text-[#CFFAF3]"
+                : "border-[#A78BFA]/40 bg-[#140F2E]/90 text-[#E9E4FF]"
+            }`}
+          >
+            <span aria-hidden="true">{notice.ok ? "✓" : "!"}</span>
+            <p className="flex-1 leading-snug">{notice.text}</p>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              aria-label="Dismiss"
+              className="text-white/60 transition hover:text-white"
+            >
+              ×
+            </button>
+          </div>
+        </div>,
+          document.body,
+        )}
       {ownerPreview && (
         <div className="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-amber-300 px-4 py-2 text-center text-xs font-semibold text-[#1F1500]">
           <span>Preview: your page is private, so only you can see it. Viewers can&apos;t pay yet.</span>

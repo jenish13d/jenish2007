@@ -1183,22 +1183,21 @@ export default function AnalyticsClient() {
                     </div>
                   )}
 
-                  <div className="an-muted mt-3 flex justify-between text-[10px]">
+                  <div className="an-muted mt-3 flex text-[10px]" aria-hidden="true">
                     {trendData.map((item, index) => {
                       const total = trendData.length;
-
-                      const show =
-                        total <= 10
-                          ? true
-                          : total <= 15
-                            ? index % 2 === 0
-                            : total <= 31
-                              ? index % 5 === 0 || index === total - 1
-                              : index % 3 === 0 || index === total - 1;
+                      // At most ~6 labels so the axis never runs past the card on phones.
+                      const step = Math.max(1, Math.ceil(total / 6));
+                      const last = index === total - 1;
+                      const show = total <= 7 || last || (index % step === 0 && total - 1 - index >= step / 2);
+                      const align = index === 0 ? "text-left" : last ? "text-right" : "text-center";
 
                       return (
-                        <span key={item.key} className={show ? "" : "opacity-0"}>
-                          {item.label}
+                        <span
+                          key={item.key}
+                          className={`min-w-0 flex-1 overflow-visible whitespace-nowrap ${align}`}
+                        >
+                          <span className={show ? "inline-block" : "invisible"}>{item.label}</span>
                         </span>
                       );
                     })}
@@ -1329,7 +1328,8 @@ export default function AnalyticsClient() {
                   type="button"
                   onClick={exportSupportersCsv}
                   disabled={topSupporters.length === 0}
-                  className="an-btn-ghost"
+                  title={topSupporters.length === 0 ? "Available once someone supports you in this range" : "Download supporters as CSV"}
+                  className="an-btn-ghost disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Download size={15} />
                   Export CSV
