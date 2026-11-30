@@ -98,7 +98,7 @@ const interactionDefinitions: {
     type: "stickers",
     icon: "✦",
     title: "AI Sticker",
-    description: "Display images and stickers instantly on stream.",
+    description: "Viewers describe a sticker and free AI draws it live on your stream.",
     color: "#5EEAD4",
   },
   {
@@ -120,7 +120,7 @@ const interactionDefinitions: {
 /* Hidden from the dashboard UI only.
    All of this interaction's code, defaults and saved data stay in place.
    To bring it back, remove it from this list. */
-const HIDDEN_INTERACTIONS: InteractionType[] = ["stickers"];
+const HIDDEN_INTERACTIONS: InteractionType[] = [];
 
 const VISIBLE_TOTAL =
   interactionDefinitions.length - HIDDEN_INTERACTIONS.length;
@@ -1671,7 +1671,7 @@ function DashboardInteractionCard({
     soundboard: `${
       (st.sounds || []).filter((x) => x.enabled).length
     } sounds ready`,
-    stickers: `Up to ${st.maxFileSize ?? 5} MB`,
+    stickers: "AI-generated",
     spin_wheel: `${(st.options || []).length} slices`,
     tasks: `${(st.tasks || []).length} challenges`,
   };
@@ -2952,10 +2952,7 @@ function SoundboardConfig({
 /* STICKER CONFIG */
 /* =============================================================== */
 
-function StickerConfig({
-  settings,
-  update,
-}: {
+function StickerConfig(_props: {
   settings: InteractionSettings;
   update: (
     key: string,
@@ -2965,44 +2962,15 @@ function StickerConfig({
   return (
     <div className="space-y-5">
       <ConfigIntro
-        title="AI Sticker rules"
-        description="Control how many stickers and how large an upload can be."
+        title="How AI stickers work"
+        description="A viewer pays, types an idea (for example “a cat in a gaming headset”), and StreamLounge draws one sticker that pops up on your overlay."
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <NumberSetting
-          label="Maximum Stickers"
-          value={
-            settings.maxStickers ??
-            1
-          }
-          min={1}
-          max={5}
-          onChange={(value) =>
-            update(
-              "maxStickers",
-              value
-            )
-          }
-        />
-
-        <NumberSetting
-          label="Maximum File Size"
-          suffix="MB"
-          value={
-            settings.maxFileSize ??
-            5
-          }
-          min={1}
-          max={20}
-          onChange={(value) =>
-            update(
-              "maxFileSize",
-              value
-            )
-          }
-        />
-      </div>
+      <ul className="space-y-2 text-sm leading-6 text-[#94A3B8]">
+        <li>• One sticker per payment; set the price above.</li>
+        <li>• Unsafe ideas (nudity, gore, hate) are refused before anything is drawn.</li>
+        <li>• Generated with free AI, so a sticker can take a few seconds.</li>
+      </ul>
     </div>
   );
 }
