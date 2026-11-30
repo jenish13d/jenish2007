@@ -180,7 +180,7 @@ const THEME_CSS = `
 .an-muted { color: #9FB0C6; }
 
 /* ---------- surfaces ---------- */
-.an-glass { position: relative; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); border-radius: 26px; transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s ease, box-shadow .5s ease, background-color .4s ease; }
+.an-glass { position: relative; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-radius: 26px; transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s ease, box-shadow .5s ease, background-color .4s ease; }
 .an-glass:hover { border-color: rgba(91,224,207,.3); box-shadow: 0 22px 60px rgba(4,10,35,.28), 0 0 34px rgba(122,104,200,.12); }
 .an-violet { background: linear-gradient(120deg, rgba(122,104,200,.22), rgba(255,255,255,.04) 55%); }
 .an-tile { display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 18px; color: #5BE0CF; background: rgba(91,224,207,.1); border: 1px solid rgba(91,224,207,.28); }
@@ -202,9 +202,9 @@ const THEME_CSS = `
 
 /* ---------- segmented range control ---------- */
 .an-seg { position: relative; padding: 4px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
-.an-seg-inner { position: relative; display: grid; grid-template-columns: repeat(4, minmax(76px, 1fr)); }
+.an-seg-inner { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .an-seg-pill { position: absolute; left: 0; top: 0; width: 25%; height: 100%; border-radius: 14px; background: linear-gradient(120deg, rgba(91,224,207,.2), rgba(122,104,200,.28)); border: 1px solid rgba(91,224,207,.45); box-shadow: 0 0 22px rgba(91,224,207,.2); transition: transform .55s cubic-bezier(.34,1.3,.64,1); }
-.an-seg-btn { position: relative; z-index: 1; padding: 10px 8px; font-size: 12px; font-weight: 600; color: #9FB0C6; border-radius: 14px; transition: color .3s ease; }
+.an-seg-btn { position: relative; z-index: 1; padding: 10px 4px; font-size: 12px; white-space: nowrap; font-weight: 600; color: #9FB0C6; border-radius: 14px; transition: color .3s ease; }
 .an-seg-btn:hover:not(:disabled) { color: #fff; }
 .an-seg-btn-active { color: #fff; }
 

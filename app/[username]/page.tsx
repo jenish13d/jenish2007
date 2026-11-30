@@ -2851,7 +2851,7 @@ export default function CreatorPage() {
         @keyframes ss-drop { from { opacity: 0; transform: translate3d(0,-28px,0); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
         @keyframes ss-rise { from { opacity: 0; transform: translate3d(0,30px,0) scale(.985); filter: blur(9px); } to { opacity: 1; transform: none; filter: none; } }
         @keyframes ss-card-in { from { opacity: 0; transform: perspective(900px) translate3d(0,40px,0) rotateX(14deg) scale(.95); filter: blur(10px); } to { opacity: 1; transform: perspective(900px) none; filter: none; } }
-        .streamlounge-page header { background: rgba(10,25,48,.76) !important; border-color: rgba(199,210,254,.17) !important; box-shadow: 0 8px 38px rgba(3,8,24,.22); backdrop-filter: blur(22px); animation: ss-drop .85s cubic-bezier(.16,1,.3,1) backwards; }
+        .streamlounge-page header { background: rgba(10,25,48,.76) !important; border-color: rgba(199,210,254,.17) !important; box-shadow: 0 8px 38px rgba(3,8,24,.22); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); animation: ss-drop .85s cubic-bezier(.16,1,.3,1) backwards; }
         .streamlounge-page aside > * { animation: ss-rise 1s cubic-bezier(.16,1,.3,1) backwards; }
         .streamlounge-page aside > *:nth-child(1) { animation-delay: .15s; }
         .streamlounge-page aside > *:nth-child(2) { animation-delay: .27s; }
@@ -2932,7 +2932,7 @@ export default function CreatorPage() {
         .interaction-dialog button:hover:not(:disabled) { transform: translateY(-2px); }
         .interaction-dialog button:active:not(:disabled) { transform: scale(.975); }
         .interaction-dialog .animate-spin { animation-timing-function: cubic-bezier(.12,.75,.18,1) !important; }
-        @keyframes viewer-backdrop-in { from { opacity: 0; backdrop-filter: blur(0); } to { opacity: 1; backdrop-filter: blur(16px); } }
+        @keyframes viewer-backdrop-in { from { opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } to { opacity: 1; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } }
         @keyframes viewer-dialog-in { 0% { opacity: 0; transform: translate3d(0,56px,0) scale(.93); filter: blur(10px); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); } }
         @keyframes ss-pop { from { opacity: 0; transform: translate3d(0,18px,0) scale(.97); } to { opacity: 1; transform: none; } }
 

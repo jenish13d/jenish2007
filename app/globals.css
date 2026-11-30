@@ -1517,3 +1517,56 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   Responsive safety net — every page, every device and browser
+   ========================================================================== */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden; /* older Safari */
+  overflow-x: clip;   /* keeps position: sticky working where supported */
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Grid items default to min-width: auto, so one wide child (a card, a long
+   username, a URL) stretches the whole column past the screen on phones. */
+.grid > * {
+  min-width: 0;
+}
+
+img,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+/* Long links, keys and usernames wrap instead of pushing the layout sideways. */
+a,
+code,
+kbd,
+samp {
+  overflow-wrap: anywhere;
+}
+
+/* Full-height screens use the visible viewport on mobile browsers, so content
+   is not hidden behind the address bar (iOS Safari, Chrome Android). */
+@supports (height: 100dvh) {
+  .min-h-screen { min-height: 100dvh; }
+  .h-screen { height: 100dvh; }
+}
+
+/* iOS zooms the page when a focused field's text is under 16px. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}

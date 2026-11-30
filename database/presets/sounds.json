@@ -1,0 +1,11 @@
+[
+  { "file": "airhorn.mp3", "name": "Air Horn", "description": "Three blasts for the big moment" },
+  { "file": "vine-boom.mp3", "name": "Vine Boom", "description": "Deep dramatic boom" },
+  { "file": "applause.mp3", "name": "Applause", "description": "A crowd gives it up for you" },
+  { "file": "suspense.mp3", "name": "Suspense", "description": "Dun, dun, duuun" },
+  { "file": "drumroll.mp3", "name": "Drumroll", "description": "Build-up with a cymbal crash" },
+  { "file": "sad-trombone.mp3", "name": "Sad Trombone", "description": "Wah, wah, wah, waaah" },
+  { "file": "rimshot.mp3", "name": "Rimshot", "description": "Ba-dum-tss for the bad joke" },
+  { "file": "victory.mp3", "name": "Victory", "description": "Short winning fanfare" },
+  { "file": "ding.mp3", "name": "Ding", "description": "Bright bell for a right answer" }
+]
