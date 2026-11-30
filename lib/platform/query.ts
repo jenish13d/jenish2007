@@ -127,7 +127,7 @@ class Thenable<T> implements PromiseLike<QueryResult<T>> {
   }
 }
 
-export class FilterBuilder<T = Row> extends Thenable<T> {
+export class FilterBuilder<T = Row[]> extends Thenable<T> {
   private get t(): TableAst {
     return this.ast as TableAst;
   }
@@ -176,14 +176,14 @@ export class FilterBuilder<T = Row> extends Thenable<T> {
     return this;
   }
 
-  single(): Thenable<T> {
+  single<R = Row>(): Thenable<R> {
     this.t.single = "one";
-    return this;
+    return this as unknown as Thenable<R>;
   }
 
-  maybeSingle(): Thenable<T> {
+  maybeSingle<R = Row>(): Thenable<R> {
     this.t.single = "maybe";
-    return this;
+    return this as unknown as Thenable<R>;
   }
 }
 
@@ -239,14 +239,14 @@ export class TableQuery {
 }
 
 export class RpcQuery<T = Row> extends Thenable<T> {
-  single(): Thenable<T> {
+  single<R = Row>(): Thenable<R> {
     (this.ast as RpcAst).single = "one";
-    return this;
+    return this as unknown as Thenable<R>;
   }
 
-  maybeSingle(): Thenable<T> {
+  maybeSingle<R = Row>(): Thenable<R> {
     (this.ast as RpcAst).single = "maybe";
-    return this;
+    return this as unknown as Thenable<R>;
   }
 }
 

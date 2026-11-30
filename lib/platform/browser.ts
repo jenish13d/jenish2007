@@ -64,8 +64,11 @@ export interface BrowserUser {
   user_metadata: { creator_name?: string; full_name?: string };
 }
 
+type AuthError = { name: string; message: string; status?: number };
+export type UserResponse = { data: { user: BrowserUser }; error: null } | { data: { user: null }; error: AuthError };
+
 class BrowserAuth {
-  async getUser(): Promise<{ data: { user: BrowserUser | null }; error: { name: string; message: string; status?: number } | null }> {
+  async getUser(): Promise<UserResponse> {
     try {
       const { data, error } = await authClient.getSession();
       if (error) {

@@ -114,7 +114,7 @@ function LoginForm() {
       });
 
       if (error) {
-        setError(error.message);
+        setError(error.message || "Unable to send the reset email. Please try again.");
       } else {
         // Same message whether or not the account exists (no account probing).
         setMessage("If an account exists for that email, a reset link is on its way. Check your inbox.");

@@ -175,7 +175,7 @@ function MfaGate({ onVerified, notify }: { enrolled: boolean; onVerified: () => 
     setBusy(true);
     const { data, error } = await authClient.twoFactor.enable({ password, issuer: "StreamLounge" });
     setBusy(false);
-    if (error || !data?.totpURI) {
+    if (error || !data || !("totpURI" in data) || !data.totpURI) {
       notify(error?.message || "Could not start two-factor setup.", "error");
       return;
     }

@@ -188,7 +188,7 @@ function compileColumns(cat: Catalog, rel: Relation, list: string | null, alias:
       out.push(`${alias}.*`);
       continue;
     }
-    const embed = /^([a-z_][a-z0-9_]*)\s*\((.*)\)$/s.exec(item);
+    const embed = /^([a-z_][a-z0-9_]*)\s*\(([\s\S]*)\)$/.exec(item);
     if (embed) {
       const [, relName, inner] = embed;
       const target = relationOf(cat, relName);

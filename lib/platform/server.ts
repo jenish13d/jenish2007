@@ -22,7 +22,9 @@ export function claimsFor(user: PlatformUser | null): RequestClaims {
   return user ? { role: "authenticated", sub: user.id, email: user.email } : { role: "anon" };
 }
 
-type AuthResult = { data: { user: PlatformUser | null }; error: { name: string; message: string; status: number } | null };
+type AuthResult =
+  | { data: { user: PlatformUser }; error: null }
+  | { data: { user: null }; error: { name: string; message: string; status: number } };
 
 class ServerAuth {
   private user: () => Promise<PlatformUser | null>;
