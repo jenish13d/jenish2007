@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { MissingConfigError, integrationStatus } from "@/lib/env";
 import { apiError, apiSuccess, readJsonBody } from "@/lib/http/responses";
-import { clearYoutubeConnection } from "@/lib/integrations/youtube";
 import { disconnect, isPlatform } from "@/lib/integrations/platforms";
 import { getServerClient } from "@/lib/platform/server";
 
@@ -27,14 +26,13 @@ export async function GET() {
   return apiSuccess({
     connections: data ?? [],
     available: {
-      youtube: status.youtube && status.database && status.tokenEncryption,
       twitch: status.twitch && status.database && status.tokenEncryption,
       kick: status.kick && status.database && status.tokenEncryption,
     },
   });
 }
 
-const bodySchema = z.object({ platform: z.enum(["youtube", "twitch", "kick"]) }).strict();
+const bodySchema = z.object({ platform: z.enum(["twitch", "kick"]) }).strict();
 
 export async function DELETE(request: Request) {
   const supabase = await getServerClient();
@@ -49,9 +47,7 @@ export async function DELETE(request: Request) {
   if (!parsed.success) return apiError("validation_failed", "Unknown platform.");
 
   try {
-    if (parsed.data.platform === "youtube") {
-      await clearYoutubeConnection(user.id);
-    } else if (isPlatform(parsed.data.platform)) {
+    if (isPlatform(parsed.data.platform)) {
       await disconnect(user.id, parsed.data.platform);
     }
   } catch (error) {

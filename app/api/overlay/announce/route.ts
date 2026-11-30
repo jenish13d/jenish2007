@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { prepareSpeechText } from "@/lib/ai/speech";
-import { integrationStatus, serverEnv } from "@/lib/env";
+import { aiStatus, synthesizeSpeech } from "@/lib/ai/providers";
 import { apiError, withErrorHandling } from "@/lib/http/responses";
 import { announcementFor, loadOverlayPreferences } from "@/lib/overlay/preferences";
 import { verifyOverlayToken } from "@/lib/overlay/tokens";
@@ -31,7 +31,7 @@ export const GET = withErrorHandling("overlay/announce", async (request: Request
   const limit = consume(`announce:${clientIdentifier(request)}`, RATE_LIMITS.aiGeneration);
   if (!limit.allowed) return apiError("rate_limited", "Too many announcements.", { retryAfterSeconds: limit.retryAfterSeconds });
 
-  if (!integrationStatus().openai) {
+  if (!aiStatus().speech) {
     return apiError("upstream_unavailable", "No fallback voice is configured.", { retryable: false });
   }
 
@@ -55,15 +55,10 @@ export const GET = withErrorHandling("overlay/announce", async (request: Request
   });
   if (!announce) return new NextResponse(null, { status: 204 });
 
-  const response = await fetch("https://api.openai.com/v1/audio/speech", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${serverEnv.openaiApiKey()}` },
-    body: JSON.stringify({ model: "gpt-4o-mini-tts", voice: "alloy", input: prepareSpeechText(text), response_format: "mp3" }),
-    signal: AbortSignal.timeout(15_000),
-  }).catch(() => null);
-  if (!response || !response.ok) return apiError("upstream_unavailable", "The fallback voice is unavailable.", { retryable: true });
+  const audio = await synthesizeSpeech(prepareSpeechText(text));
+  if (!audio) return apiError("upstream_unavailable", "The fallback voice is unavailable.", { retryable: true });
 
-  return new NextResponse(await response.arrayBuffer(), {
-    headers: { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=300" },
+  return new NextResponse(new Uint8Array(audio.bytes), {
+    headers: { "Content-Type": audio.contentType, "Cache-Control": "private, max-age=300" },
   });
 });

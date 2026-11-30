@@ -248,9 +248,6 @@ export default function DashboardClient() {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
 
-  const [youtubeConnected, setYoutubeConnected] =
-    useState(false);
-
   const [creatorPageEnabled, setCreatorPageEnabled] =
     useState(false);
 
@@ -342,7 +339,7 @@ export default function DashboardClient() {
         await supabase
           .from("creator_profiles")
           .select(
-            "username, creator_name, youtube_connected, public_page_enabled"
+            "username, creator_name, public_page_enabled"
           )
           .eq("id", user.id)
           .maybeSingle();
@@ -357,12 +354,6 @@ export default function DashboardClient() {
             profile.creator_name
           );
         }
-
-        setYoutubeConnected(
-          Boolean(
-            profile.youtube_connected
-          )
-        );
 
         setCreatorPageEnabled(
           Boolean(
@@ -905,15 +896,9 @@ export default function DashboardClient() {
 
   const goCreator = () => router.push("/creator");
 
-  const step = !youtubeConnected
+  const step = !creatorPageEnabled
     ? {
-        note: "You're a few small steps from going live. Start by connecting YouTube. It takes about a minute.",
-        cta: "Connect YouTube →",
-        go: goCreator,
-      }
-    : !creatorPageEnabled
-    ? {
-        note: "YouTube is connected. Now finish your creator page so viewers have somewhere to land.",
+        note: "You're a few small steps from going live. Start by finishing your creator page so viewers have somewhere to land.",
         cta: "Finish my page →",
         go: goCreator,
       }
@@ -1074,21 +1059,7 @@ export default function DashboardClient() {
 
           {/* STATS */}
 
-          <div className="sd-stagger grid grid-cols-2 xl:grid-cols-4 gap-x-8 gap-y-8 mb-14 pt-8 border-t border-white/[0.08]">
-            <StatCard
-              icon="▶"
-              label="YouTube Subscribers"
-              value="—"
-              sub={
-                youtubeConnected
-                  ? "YouTube connected"
-                  : "Connect your channel"
-              }
-              onClick={() =>
-                router.push("/creator")
-              }
-            />
-
+          <div className="sd-stagger grid grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-8 mb-14 pt-8 border-t border-white/[0.08]">
             <StatCard
               icon="₹"
               label="Total Support"
@@ -1241,19 +1212,11 @@ export default function DashboardClient() {
 
             <div className="flex flex-col gap-6">
             <SetupPanel
-              youtubeConnected={
-                youtubeConnected
-              }
               creatorPageEnabled={
                 creatorPageEnabled
               }
               interactionsActive={
                 activeCount > 0
-              }
-              onYoutube={() =>
-                router.push(
-                  "/creator"
-                )
               }
               onCreatorPage={() =>
                 router.push(
@@ -1975,30 +1938,25 @@ function InteractionPreview({
 /* =============================================================== */
 
 function SetupPanel({
-  youtubeConnected,
   creatorPageEnabled,
   interactionsActive,
-  onYoutube,
   onCreatorPage,
   onInteractions,
   onOBS,
 }: {
-  youtubeConnected: boolean;
   creatorPageEnabled: boolean;
   interactionsActive: boolean;
-  onYoutube: () => void;
   onCreatorPage: () => void;
   onInteractions: () => void;
   onOBS: () => void;
 }) {
   const completed =
     1 +
-    (youtubeConnected ? 1 : 0) +
     (creatorPageEnabled ? 1 : 0) +
     (interactionsActive ? 1 : 0);
 
   const percentage = Math.round(
-    (completed / 5) * 100
+    (completed / 4) * 100
   );
 
   return (
@@ -2025,27 +1983,20 @@ function SetupPanel({
 
         <SetupButton
           number="02"
-          title="Connect YouTube"
-          done={youtubeConnected}
-          onClick={onYoutube}
-        />
-
-        <SetupButton
-          number="03"
           title="Customize creator page"
           done={creatorPageEnabled}
           onClick={onCreatorPage}
         />
 
         <SetupButton
-          number="04"
+          number="03"
           title="Enable interactions"
           done={interactionsActive}
           onClick={onInteractions}
         />
 
         <SetupButton
-          number="05"
+          number="04"
           title="Connect OBS"
           done={false}
           onClick={onOBS}

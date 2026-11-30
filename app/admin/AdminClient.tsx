@@ -377,7 +377,7 @@ function CreatorsTab({ notify, isOwner }: { notify: (t: string, tone: "success" 
                 <div className="st-muted text-xs">@{c.username ?? "—"} · <code className="text-[10px]">{c.creator_id.slice(0, 8)}</code></div>
               </td>
               <td className="px-4 py-3 text-white/70">{new Date(c.registered_at).toLocaleDateString("en-IN")}</td>
-              <td className="px-4 py-3">{c.public_page ? <span className="st-chip st-chip-on !text-[10px]">Public</span> : <span className="st-chip !text-[10px]">Private</span>}{c.youtube_connected && <span className="st-muted ml-2 text-xs">YT</span>}</td>
+              <td className="px-4 py-3">{c.public_page ? <span className="st-chip st-chip-on !text-[10px]">Public</span> : <span className="st-chip !text-[10px]">Private</span>}</td>
               <td className="px-4 py-3 text-white/70">{c.streams} · {hours(c.stream_seconds)}</td>
               <td className="px-4 py-3 text-white/70">{c.superchats}</td>
               <td className="px-4 py-3">{formatRupees(c.gross_paise)}</td>

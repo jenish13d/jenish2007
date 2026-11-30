@@ -8,7 +8,6 @@ import { useParams } from "next/navigation";
 
 import { getBrowserClient } from "@/lib/platform/browser";
 
-import LivePreview from "@/app/component/LivePreview";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 type Profile = {
@@ -18,12 +17,6 @@ type Profile = {
   bio: string | null;
   profile_image_url: string | null;
   banner_image_url: string | null;
-  youtube_connected: boolean;
-  youtube_channel_name: string | null;
-  youtube_handle: string | null;
-  youtube_avatar_url: string | null;
-  youtube_banner_url: string | null;
-  youtube_subscribers: number;
   instagram_url: string | null;
   youtube_url: string | null;
   twitch_url: string | null;
@@ -213,13 +206,6 @@ function SmallSoundIcon() {
 function cleanUsername(value: string | string[] | undefined) {
   const v = Array.isArray(value) ? value[0] : value || "";
   return decodeURIComponent(v).replace(/^@/, "");
-}
-
-function compactNumber(value: number) {
-  return new Intl.NumberFormat("en", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value || 0);
 }
 
 function getInteractionDetails(
@@ -1381,13 +1367,13 @@ export default function CreatorPage() {
      CREATOR DATA
   ======================================================== */
 
-  const name = profile.youtube_channel_name || profile.creator_name || "Creator";
+  const name = profile.creator_name || "Creator";
 
-  const avatar = profile.youtube_avatar_url || profile.profile_image_url;
+  const avatar = profile.profile_image_url;
 
-  const banner = profile.youtube_banner_url || profile.banner_image_url;
+  const banner = profile.banner_image_url;
 
-  const handle = profile.youtube_handle || profile.username || username;
+  const handle = profile.username || username;
 
   const interactionOrder = ["text", "audio", "soundboard", "stickers", "spin_wheel", "tasks"];
 
@@ -1524,9 +1510,9 @@ export default function CreatorPage() {
 
               <div className="my-5 grid grid-cols-3 border-y border-[#34536A] py-4 text-center">
                 <div>
-                  <b className="text-lg">{compactNumber(profile.youtube_subscribers)}</b>
+                  <b className="text-lg">{activeInteractionCount}</b>
 
-                  <p className="text-[8px] text-[#8EA4B8]">Followers</p>
+                  <p className="text-[8px] text-[#8EA4B8]">Ways to join</p>
                 </div>
 
                 <div className="border-x border-[#34536A]">
@@ -1538,7 +1524,7 @@ export default function CreatorPage() {
                 <div>
                   <b className="text-lg">0</b>
 
-                  <p className="text-[8px] text-[#8EA4B8]">Interactions</p>
+                  <p className="text-[8px] text-[#8EA4B8]">Supports</p>
                 </div>
               </div>
 
@@ -1686,8 +1672,6 @@ export default function CreatorPage() {
         {/* RIGHT */}
 
         <aside className="space-y-4">
-          <LivePreview />
-
           <div className="rounded-2xl border border-white/10 bg-[#102943]/75 shadow-[0_18px_60px_rgba(2,12,27,0.22)] backdrop-blur-xl p-5">
             <h3 className="text-base font-semibold">Support via QR</h3>
 
@@ -1766,9 +1750,9 @@ export default function CreatorPage() {
 
             <div className="mt-5 grid grid-cols-3 border-y border-[#34536A] py-4 text-center">
               <div>
-                <b className="text-lg">{compactNumber(profile.youtube_subscribers)}</b>
+                <b className="text-lg">{activeInteractionCount}</b>
 
-                <p className="text-[8px] text-[#8EA4B8]">Followers</p>
+                <p className="text-[8px] text-[#8EA4B8]">Ways to join</p>
               </div>
 
               <div className="border-x border-[#34536A]">
@@ -1780,7 +1764,7 @@ export default function CreatorPage() {
               <div>
                 <b className="text-lg">0</b>
 
-                <p className="text-[8px] text-[#8EA4B8]">Interactions</p>
+                <p className="text-[8px] text-[#8EA4B8]">Supports</p>
               </div>
             </div>
 
@@ -1844,10 +1828,6 @@ export default function CreatorPage() {
                 </button>
               ))}
           </div>
-        </section>
-
-        <section className="mt-4">
-          <LivePreview />
         </section>
 
         <section className="mt-4 rounded-2xl border border-white/10 bg-[#102943]/75 shadow-[0_18px_60px_rgba(2,12,27,0.22)] backdrop-blur-xl p-5">

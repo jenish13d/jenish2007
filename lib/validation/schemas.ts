@@ -123,11 +123,6 @@ export const audioUploadTicketSchema = z.object({
 /* AI endpoints                                                               */
 /* -------------------------------------------------------------------------- */
 
-export const ttsSchema = z.object({
-  payment_token: z.string().trim().min(1, "A verified payment is required."),
-  text: z.string().trim().min(1, "Text is required.").max(500),
-});
-
 export const stickerSchema = z.object({
   payment_token: z.string().trim().min(1, "A verified payment is required."),
   prompt: z.string().trim().min(1, "A prompt is required.").max(300),
@@ -154,12 +149,23 @@ const optionalUrl = z
   )
   .optional();
 
+/** Profile photo / banner: empty, or a file uploaded to profile-media. */
+const uploadedImagePath = z
+  .string()
+  .trim()
+  .max(300)
+  .refine(
+    (value) => value === "" || /^\/api\/media\/profile-media\/[0-9a-f-]{36}\/[A-Za-z0-9._-]+$/.test(value),
+    "Upload an image instead of pasting a link.",
+  )
+  .optional();
+
 export const updateProfileSchema = z.object({
   creator_name: z.string().trim().min(1).max(60).optional(),
   username: usernameSchema.optional(),
   bio: z.string().trim().max(500).optional(),
-  profile_image_url: optionalUrl,
-  banner_image_url: optionalUrl,
+  profile_image_url: uploadedImagePath,
+  banner_image_url: uploadedImagePath,
   public_page_enabled: z.boolean().optional(),
   audio_upload_enabled: z.boolean().optional(),
   instagram_url: optionalUrl,

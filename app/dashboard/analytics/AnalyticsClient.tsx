@@ -42,7 +42,6 @@ type Profile = {
   creator_name: string | null;
   username: string | null;
   profile_image_url: string | null;
-  youtube_avatar_url: string | null;
 };
 
 type TimeRange = "7d" | "30d" | "90d" | "all";
@@ -459,7 +458,7 @@ export default function AnalyticsClient() {
       const [profileRes, subsRes] = await Promise.allSettled([
         supabase
           .from("creator_profiles")
-          .select("creator_name, username, profile_image_url, youtube_avatar_url")
+          .select("creator_name, username, profile_image_url")
           .eq("id", user.id)
           .maybeSingle(),
         fetchSubmissionsForRange(timeRange, user.id),
@@ -516,7 +515,7 @@ export default function AnalyticsClient() {
   };
 
   const effectiveAvatarUrl =
-    profile?.youtube_avatar_url || profile?.profile_image_url || null;
+    profile?.profile_image_url || null;
 
   useEffect(() => {
     setAvatarError(false);

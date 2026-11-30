@@ -45,7 +45,6 @@ type Profile = {
   creator_name: string | null;
   username: string | null;
   profile_image_url: string | null;
-  youtube_avatar_url: string | null;
 };
 
 /* Optional rotating words under the loader (small and quiet). */
@@ -481,7 +480,7 @@ export default function EarningsClient() {
   const cycleLabel = activeCycle.label;
 
   const effectiveAvatarUrl =
-    profile?.youtube_avatar_url || profile?.profile_image_url || null;
+    profile?.profile_image_url || null;
 
   useEffect(() => {
     setAvatarError(false);
@@ -546,7 +545,7 @@ export default function EarningsClient() {
       const [profileResult, submissionsResult] = await Promise.all([
         supabase
           .from("creator_profiles")
-          .select("creator_name, username, profile_image_url, youtube_avatar_url")
+          .select("creator_name, username, profile_image_url")
           .eq("id", user.id)
           .maybeSingle(),
 

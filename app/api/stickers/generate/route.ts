@@ -1,4 +1,5 @@
-import { serverEnv } from "@/lib/env";
+import { AiUnavailableError, generateStickerImage } from "@/lib/ai/providers";
+import { stickerPromptProblem } from "@/lib/moderation/sticker-prompt";
 import {
   apiError,
   apiSuccess,
@@ -31,8 +32,8 @@ import { fieldErrors, stickerSchema } from "@/lib/validation/schemas";
  * ------------
  * The route already required a payment, but it recorded nothing about having
  * spent it. A payment token is valid for fifteen minutes, so one ₹30 payment
- * could be replayed for as many images as fit in that window, each billed to
- * the platform's OpenAI account. It also accepted the "signature optional, then
+ * could be replayed for as many images as fit in that window, each one a call
+ * to the image provider. It also accepted the "signature optional, then
  * just fetch the payment from Razorpay" fallback that let a known payment id
  * stand in for proof of purchase.
  *
@@ -49,6 +50,11 @@ export const POST = withErrorHandling("stickers/generate", async (request: Reque
     return apiError("validation_failed", "Check the prompt and try again.", {
       fields: fieldErrors(parsed.error),
     });
+  }
+
+  const problem = stickerPromptProblem(parsed.data.prompt);
+  if (problem) {
+    return apiError("validation_failed", problem);
   }
 
   // Bound to the sticker interaction type: a cheaper text payment cannot be
@@ -87,65 +93,15 @@ export const POST = withErrorHandling("stickers/generate", async (request: Reque
     );
   }
 
-  const prompt = parsed.data.prompt;
-
-  let response: Response;
+  let image: Awaited<ReturnType<typeof generateStickerImage>>;
   try {
-    response = await fetch("https://api.openai.com/v1/images/generations", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${serverEnv.openaiApiKey()}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "gpt-image-2",
-        prompt:
-          `Create a fun gaming livestream sticker based on this idea: ${prompt}. ` +
-          "Make it a clean expressive sticker, centered subject, bold readable " +
-          "visual, transparent background, no watermark, no extra text unless " +
-          "specifically requested.",
-        size: "1024x1024",
-        quality: "medium",
-        background: "transparent",
-        output_format: "png",
-      }),
-      signal: AbortSignal.timeout(120_000),
-    });
-  } catch {
+    image = await generateStickerImage(parsed.data.prompt);
+  } catch (error) {
+    console.error("[stickers] generation failed:", error instanceof Error ? error.message : error);
     await releaseAiGeneration(supabase, paymentId, "stickers");
-    return apiError("upstream_unavailable", "The image service is unreachable.", {
-      retryable: true,
-    });
-  }
-
-  if (!response.ok) {
-    const detail = (await response.text()).slice(0, 500);
-    console.error(`[stickers] OpenAI responded ${response.status}: ${detail}`);
-    await releaseAiGeneration(supabase, paymentId, "stickers");
-
-    // A content-policy rejection is the viewer's prompt, so it is worth saying
-    // so — without echoing the upstream body.
-    if (response.status === 400) {
-      return apiError(
-        "validation_failed",
-        "That prompt was rejected. Try describing something different.",
-      );
-    }
-    return apiError("upstream_unavailable", "Could not generate a sticker right now.", {
-      retryable: response.status >= 500,
-    });
-  }
-
-  const payload = (await response.json()) as {
-    data?: Array<{ b64_json?: string }>;
-  };
-  const imageBase64 = payload.data?.[0]?.b64_json;
-
-  if (!imageBase64) {
-    console.error("[stickers] OpenAI returned no image payload");
-    await releaseAiGeneration(supabase, paymentId, "stickers");
-    return apiError("upstream_unavailable", "No sticker was produced. Please retry.", {
-      retryable: true,
+    const retryable = error instanceof AiUnavailableError ? error.retryable : true;
+    return apiError("upstream_unavailable", "Could not generate a sticker right now. Please try again.", {
+      retryable,
     });
   }
 
@@ -159,8 +115,10 @@ export const POST = withErrorHandling("stickers/generate", async (request: Reque
 
   const { error: uploadError } = await supabase.storage
     .from(STICKER_IMAGE_BUCKET)
-    .upload(stickerPath, Buffer.from(imageBase64, "base64"), {
-      contentType: "image/png",
+    .upload(stickerPath, image.bytes, {
+      // The stored name always ends in .png (it is the lookup key used by
+      // /api/interactions); the real type travels with the file.
+      contentType: image.contentType,
       upsert: true,
     });
 
@@ -173,6 +131,6 @@ export const POST = withErrorHandling("stickers/generate", async (request: Reque
   }
 
   return apiSuccess({
-    image_data: `data:image/png;base64,${imageBase64}`,
+    image_data: `data:${image.contentType};base64,${image.bytes.toString("base64")}`,
   });
 });
