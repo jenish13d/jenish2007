@@ -1704,7 +1704,7 @@ export default function CreatorPage() {
                 <p className="mt-2 text-[9px] leading-5 text-[#8EA4B8]">
                   Small support.
                   <br />
-                  Big happiness ?
+                  Big happiness 💚
                 </p>
               </div>
             </div>
@@ -1866,7 +1866,7 @@ export default function CreatorPage() {
               <p className="mt-2 text-[9px] leading-5 text-[#8EA4B8]">
                 Small support.
                 <br />
-                Big happiness ?
+                Big happiness 💚
               </p>
             </div>
           </div>
