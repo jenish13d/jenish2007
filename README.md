@@ -5,7 +5,7 @@ soundboard clips, AI stickers, spin-wheel results and challenges; each appears
 on the creator's stream through a single OBS browser source. Creators control
 which interactions are on offer and what each costs.
 
-Next.js 16 (App Router) · React 19 · TypeScript · Supabase · Razorpay.
+Next.js 16 (App Router) · React 19 · TypeScript · Neon Postgres · Better Auth · Vercel Blob · Razorpay.
 
 ---
 
@@ -54,71 +54,63 @@ lib/
   storage/                     bucket paths, upload limits, signed URLs
   submissions/repository.ts    submission insertion and overlay queue
   integrations/youtube.ts      OAuth and Data API
-supabase/
-  migrations/                  versioned SQL, in order
-  audit/rls_audit.sql          read-only policy inspection
+  platform/                    database, logins, files and mail (see below)
+database/
+  00_platform.sql              roles, auth.uid(), auth.users, storage.objects
+  baseline/                    the original StreamLounge schema
+  migrations/                  versioned SQL, applied in order on every deploy
+  tests/                       RLS / ledger / admin / sign-up database tests
+scripts/
+  migrate.mjs                  runs before `next build` on Vercel
+  db-test.sh                   loads everything into a throwaway Postgres and tests it
 tests/                         node --test suites
-proxy.ts                       session refresh and dashboard redirects
+proxy.ts                       session check and dashboard redirects
 ```
 
 Authenticated pages are thin dynamic server shells over client components, so
 they are never prerendered at build time.
 
-### Which Supabase client to use
+### The platform layer (`lib/platform/`)
 
-| Client | File | Used for |
+StreamLounge's tables, Row Level Security policies and SQL functions were
+written for Supabase. They now run unchanged on **Neon Postgres**, because
+`database/00_platform.sql` provides what they relied on: the `anon` /
+`authenticated` roles, `auth.uid()`, `auth.users` and `storage.objects`.
+
+| Need | Module | How |
 | --- | --- | --- |
-| Browser | `lib/supabase/browser.ts` | Client components, acting as the signed-in creator. RLS applies. |
-| Server (cookie) | `lib/supabase/server.ts` | Route handlers acting as the signed-in creator. RLS applies. |
-| Service role | `lib/supabase/service.ts` | Only: the Razorpay webhook, the overlay event endpoint, and viewer submission insertion. Bypasses RLS — authorisation is made in application code above it. |
+| Data, as the signed-in creator (or anon) | `server.ts` → `getServerClient()`; `browser.ts` → `getBrowserClient()` | Same `.from().select().eq()` / `.rpc()` API as before. Each request runs in a transaction as role `authenticated`/`anon` with `request.jwt.claims` set, so **every RLS policy applies**. Browser queries go to `/api/db` as a description (never SQL); `sql.ts` validates every name against the catalog and binds every value. |
+| Data, trusted server work | `server.ts` → `getServiceClient()` | Runs as the database owner, bypassing RLS — webhook, overlay, admin only. |
+| Logins | `auth.ts` (server), `browser.ts` → `authClient` | Better Auth at `/api/account/*`: email + password, email verification, password reset, TOTP two-step for the owner console. Hooks keep `auth.users` in step, so the sign-up triggers still create profiles. |
+| Files | `storage.ts` | Bytes in a **private** Vercel Blob store; each file's `storage.objects` row is written as the requesting user, so the storage RLS policies decide access. Reads use 1-hour signed links to `/api/storage/object`. Large browser uploads go straight to Blob with a token issued only after that RLS check. |
+| Email | `mail.ts` | SMTP. Today Gmail (`SMTP_USER` / `SMTP_PASS`); for a custom domain set `SMTP_HOST=smtp.resend.com` and `MAIL_FROM`. |
 
 ---
 
 ## 3. Database
 
-Apply the migrations in `supabase/migrations/` in numeric order, in the Supabase
-SQL editor. They are idempotent and drop nothing.
+`npm run build` runs `scripts/migrate.mjs` first: the platform layer, then the
+baseline and every migration not yet recorded in `platform.schema_migrations`,
+each in its own transaction. A migration that was applied and then edited fails
+the build — add a new file instead. Preview and production share one database,
+so migrations must stay additive and idempotent.
 
-| File | What it does |
-| --- | --- |
-| `0001_submission_payment_uniqueness.sql` | Unique index on the Razorpay payment id, plus overlay-queue indexes. |
-| `0002_overlay_keys_and_queue.sql` | `overlay_key` column, `updated_at` triggers, atomic claim / recover / complete functions. |
-| `0003_ai_generation_claims.sql` | Single-use ledger for paid AI generations. |
-| `0004_rls_hardening.sql` | RLS and storage policies. |
-| `0005_get_public_interactions.sql` | The public interaction RPC (carried forward unchanged). |
-| `0006_profile_bootstrap.sql` | Creates a profile on signup; backfills; seeds pricing. |
-
-**Before applying 0004**, run `supabase/audit/rls_audit.sql` and read the output.
-Permissive RLS policies are OR-ed together, so adding a strict policy does not
-close a leak while an older permissive policy survives on the same table,
-command and role. 0004 contains commented `DROP POLICY` lines for the permissive
-policies — their names are environment-specific, so fill them in from the audit
-rather than guessing.
-
-**Before applying 0001**, run the duplicate report at the top of that file. The
-unique index creation fails if duplicate payments already exist.
-
-Each migration ends with a commented rollback. Where a rollback would destroy
-creator data (profile rows, pricing, the `overlay_theme` column) it says so and
-leaves the data in place.
-
-### Tables
-
-`creator_profiles`, `creator_interactions`, `creator_submissions`,
-`interaction_pricing`, `soundboard_sounds`, `creator_youtube_tokens`,
-`ai_generation_claims` (new), the `public_creator_profiles` view, and the
-`get_public_interactions` RPC.
+Test locally (needs Postgres 16 binaries): `bash scripts/db-test.sh`. It loads
+everything as a non-superuser owner, like Neon, applies every migration twice,
+and runs the RLS, ledger, preferences, admin, LoungeBoard, connections, payout
+and sign-up suites.
 
 ### Storage buckets
 
-| Bucket | Visibility | Contents |
-| --- | --- | --- |
-| `soundboard-audio` | private | creator sound clips |
-| `soundboard-images` | private | sound artwork |
-| `interaction-audio` | private | viewer voice notes |
+| Bucket | Contents |
+| --- | --- |
+| `soundboard-audio` | creator sound clips |
+| `soundboard-images` | sound artwork |
+| `interaction-audio` | viewer voice notes |
+| `sticker-images` | generated stickers |
 
-All playback is through short-lived signed URLs. Migration 0004 fails loudly if
-either audio bucket is public.
+All are private. Size and type limits live in `storage.buckets` and are enforced
+before any bytes are accepted.
 
 ---
 
@@ -195,13 +187,14 @@ which is enforced by a primary key and therefore holds across instances.
 ## 7. Deployment checklist
 
 - [ ] `NEXT_PUBLIC_APP_URL` set to the production HTTPS origin, no trailing slash
-- [ ] `SUPABASE_SERVICE_ROLE_KEY` set (viewer submissions and webhook recovery need it)
+- [ ] Neon connected (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`) and Blob connected, private (`BLOB_READ_WRITE_TOKEN`)
+- [ ] `BETTER_AUTH_SECRET` and `STORAGE_SIGNING_SECRET` set (32+ random characters each)
+- [ ] `SMTP_USER` / `SMTP_PASS` set, and a test sign-up email arrives
 - [ ] `OVERLAY_SIGNING_SECRET` and `PAYMENT_SIGNING_SECRET` set to two different 32+ character random values
 - [ ] Live Razorpay keys, and `RAZORPAY_WEBHOOK_SECRET` matching the dashboard
-- [ ] Webhook URL registered with `payment.captured` and `order.paid`
+- [ ] Webhook URL registered with `payment.captured`, `order.paid`, `refund.processed` and the `payment.dispute.*` events
 - [ ] `curl https://your-domain.com/api/payments/webhook` reports `healthy`
-- [ ] Migrations 0001–0006 applied, after reading the audit output
-- [ ] `soundboard-audio`, `soundboard-images`, `interaction-audio` all private
+- [ ] Build log shows `[migrate] database is up to date` (or the files it applied)
 - [ ] Google OAuth redirect URI registered, if YouTube features are in use
 - [ ] `npm run check && npm run build` pass
 
@@ -209,8 +202,7 @@ See `docs/KNOWN_ISSUES.md` for what is not finished.
 
 ## Powered by Lumvik Solutions
 
-StreamLounge is designed, built and powered by [Lumvik Solutions](https://lumvik-solutions.vercel.app).
-The credit comes from one component, `app/component/PoweredByLumvik.tsx` (logo: `public/lumvik-logo.svg`):
-`pill` on the landing footer; `compact` in the dashboard sidebar, analytics footer, public creator pages,
-login and signup; `watermark` on the OBS overlay while an interaction is on screen. The loader and site
-metadata credit Lumvik too. StreamLounge's own logo and colours are unchanged.
+StreamLounge is designed and engineered by [Lumvik Solutions](https://lumvik-solutions.vercel.app).
+The credit is one component, `app/component/PoweredByLumvik.tsx` (+ `.module.css`, logo `public/lumvik-logo.svg`):
+a signature band with portfolio and contact links in the landing footer, a one-line credit on public, auth and
+viewer pages, and a signature card in the dashboard sidebar. Nothing is added to creators' OBS overlays.

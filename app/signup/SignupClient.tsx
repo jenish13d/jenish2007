@@ -213,11 +213,11 @@ export default function SignupClient() {
                     minLength={6}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder="At least 6 characters"
+                    placeholder="At least 8 characters"
                     required
                   />
                   <small className="ss-new-hint">
-                    Use at least 6 characters.
+                    Use at least 8 characters.
                   </small>
                 </div>
 
