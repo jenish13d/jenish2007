@@ -303,6 +303,31 @@ function allowedAudioMime(reported: string): string {
     : "audio/webm";
 }
 
+/** Real, clickable social links from the creator's profile; empty ones are skipped. */
+function socialLinks(profile: Profile): { label: string; icon: string; href: string }[] {
+  const entries: [string, string, string | null][] = [
+    ["YouTube", "▶️", profile.youtube_url],
+    ["Instagram", "📸", profile.instagram_url],
+    ["Twitch", "🎮", profile.twitch_url],
+    ["Kick", "🟩", profile.kick_url],
+    ["Discord", "💬", profile.discord_url],
+  ];
+  const out: { label: string; icon: string; href: string }[] = [];
+  for (const [label, icon, raw] of entries) {
+    const value = (raw || "").trim();
+    if (!value) continue;
+    const href = /^https?:\/\//i.test(value) ? value : `https://${value.replace(/^\/+/, "")}`;
+    try {
+      const url = new URL(href);
+      if (url.protocol !== "https:" && url.protocol !== "http:") continue;
+      out.push({ label, icon, href: url.toString() });
+    } catch {
+      // Not a usable link; leave it out rather than render a broken button.
+    }
+  }
+  return out;
+}
+
 export default function CreatorPage() {
   const supabase = getBrowserClient();
   const params = useParams();
@@ -1394,6 +1419,8 @@ export default function CreatorPage() {
 
   const handle = profile.username || username;
 
+  const socials = socialLinks(profile);
+
   const interactionOrder = ["text", "audio", "soundboard", "stickers", "spin_wheel", "tasks"];
 
   const interactions: InteractionItem[] = [...creatorInteractions]
@@ -1412,6 +1439,9 @@ export default function CreatorPage() {
     );
 
   const activeInteractionCount = interactions.filter((item) => item.active).length;
+
+  const activePrices = interactions.filter((item) => item.active && item.price > 0).map((item) => item.price);
+  const startingPrice = activePrices.length > 0 ? `₹${Math.min(...activePrices)}` : "—";
 
   /* =======================================================
      UI
@@ -1504,7 +1534,7 @@ export default function CreatorPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#102943] to-transparent" />
 
               <span className="absolute left-4 top-4 rounded-md bg-[#4D8AFF] px-2.5 py-1 text-[9px] font-semibold">
-                ● LIVE
+                CREATOR
               </span>
             </div>
 
@@ -1523,8 +1553,6 @@ export default function CreatorPage() {
 
               <div className="mt-3 flex items-center gap-1">
                 <h1 className="text-xl font-semibold">{name}</h1>
-
-                <span className="text-[#4D8AFF]">✓</span>
               </div>
 
               <p className="text-[11px] text-[#8EA4B8]">@{handle.replace(/^@/, "")}</p>
@@ -1541,15 +1569,15 @@ export default function CreatorPage() {
                 </div>
 
                 <div className="border-x border-[#34536A]">
-                  <b className="text-lg">₹0</b>
+                  <b className="text-lg">{startingPrice}</b>
 
-                  <p className="text-[8px] text-[#8EA4B8]">Support</p>
+                  <p className="text-[8px] text-[#8EA4B8]">Starting at</p>
                 </div>
 
                 <div>
-                  <b className="text-lg">0</b>
+                  <b className="text-lg">UPI</b>
 
-                  <p className="text-[8px] text-[#8EA4B8]">Supports</p>
+                  <p className="text-[8px] text-[#8EA4B8]">& cards</p>
                 </div>
               </div>
 
@@ -1557,39 +1585,26 @@ export default function CreatorPage() {
                 {copied ? "✓ Link copied" : "↗ Share this page"}
               </button>
 
-              <div className="mt-3 grid grid-cols-5 gap-1.5">
-                {["▶️", "📸", "🎮", "💬", "🔗"].map((icon, index) => (
-                  <div
-                    key={index}
-                    className="flex h-9 items-center justify-center rounded-lg border border-[#34536A] bg-[#173752] text-xs"
-                  >
-                    {icon}
-                  </div>
-                ))}
-              </div>
+              {socials.length > 0 && (
+                <div className="mt-3 grid grid-cols-5 gap-1.5">
+                  {socials.map((social) => (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      title={social.label}
+                      aria-label={`${name} on ${social.label}`}
+                      className="flex h-9 items-center justify-center rounded-lg border border-[#34536A] bg-[#173752] text-xs transition hover:border-[#4D8AFF]"
+                    >
+                      {social.icon}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#34536A] bg-gradient-to-br from-[#1E3A8A] to-[#102943] p-4">
-            <div className="flex items-center gap-2 text-[9px] font-semibold uppercase text-emerald-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_#22c55e]" />
-              LIVE NOW
-            </div>
-
-            <h3 className="mt-3 text-sm font-semibold">Playing VALORANT</h3>
-
-            <p className="mt-1 text-[9px] text-[#CBD5E1]">Ranked Grinds - Come Chat!</p>
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-[#102943]/75 shadow-[0_18px_60px_rgba(2,12,27,0.22)] backdrop-blur-xl p-5">
-            <p className="text-sm font-semibold italic leading-6 text-[#6CCEB0]">
-              &ldquo;Same game.
-              <br />
-              Different story.
-              <br />
-              Stronger together &#9825;&rdquo;
-            </p>
-          </div>
         </aside>
 
         {/* CENTER */}
@@ -1737,7 +1752,7 @@ export default function CreatorPage() {
             <div className="absolute inset-0 bg-gradient-to-t from-[#102943] to-transparent" />
 
             <span className="absolute left-4 top-4 rounded-md bg-[#4D8AFF] px-2.5 py-1 text-[8px] font-semibold">
-              ● LIVE
+              CREATOR
             </span>
           </div>
 
@@ -1763,8 +1778,6 @@ export default function CreatorPage() {
 
             <div className="mt-3 flex items-center gap-1">
               <h1 className="text-2xl font-semibold">{name}</h1>
-
-              <span className="text-[#4D8AFF]">✓</span>
             </div>
 
             <p className="text-[10px] text-[#8EA4B8]">@{handle.replace(/^@/, "")}</p>
@@ -1781,15 +1794,15 @@ export default function CreatorPage() {
               </div>
 
               <div className="border-x border-[#34536A]">
-                <b className="text-lg">₹0</b>
+                <b className="text-lg">{startingPrice}</b>
 
-                <p className="text-[8px] text-[#8EA4B8]">Support</p>
+                <p className="text-[8px] text-[#8EA4B8]">Starting at</p>
               </div>
 
               <div>
-                <b className="text-lg">0</b>
+                <b className="text-lg">UPI</b>
 
-                <p className="text-[8px] text-[#8EA4B8]">Supports</p>
+                <p className="text-[8px] text-[#8EA4B8]">& cards</p>
               </div>
             </div>
 
@@ -1797,16 +1810,23 @@ export default function CreatorPage() {
               {copied ? "✓ Link copied" : "↗ Share this page"}
             </button>
 
-            <div className="mt-3 grid grid-cols-5 gap-2">
-              {["▶️", "📸", "🎮", "💬", "🔗"].map((icon, index) => (
-                <div
-                  key={index}
-                  className="flex h-10 items-center justify-center rounded-xl border border-[#34536A] bg-[#173752]"
-                >
-                  {icon}
-                </div>
-              ))}
-            </div>
+            {socials.length > 0 && (
+              <div className="mt-3 grid grid-cols-5 gap-2">
+                {socials.map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    title={social.label}
+                    aria-label={`${name} on ${social.label}`}
+                    className="flex h-10 items-center justify-center rounded-xl border border-[#34536A] bg-[#173752] transition hover:border-[#4D8AFF]"
+                  >
+                    {social.icon}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
