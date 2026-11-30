@@ -614,7 +614,10 @@ export default function CreatorPageClient() {
 
                   <button
                     type="button"
-                    className="cs-shine relative mt-5 inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-[#5EEAD4] px-7 py-3 text-sm font-semibold text-[#04201C] shadow-[0_10px_34px_rgba(94,234,212,0.28)] hover:bg-[#7DF0DF] sm:mt-0"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    title="Preview only — viewers use this on your live page"
+                    className="cs-shine pointer-events-none relative mt-5 inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-[#5EEAD4] px-7 py-3 text-sm font-semibold text-[#04201C] shadow-[0_10px_34px_rgba(94,234,212,0.28)] hover:bg-[#7DF0DF] sm:mt-0"
                   >
                     <Ico name="bolt" size={16} filled />
                     Support creator

@@ -302,10 +302,39 @@ useEffect(() => {
           </div>
         </div>
       </section>
+     <section id="pricing" className="ss-section ss-scroll-reveal mt-24 px-6">
+        <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <p className="ss-eyebrow">03 / PRICING</p>
+            <h2 className="mt-5 text-4xl font-medium tracking-[-0.04em] sm:text-5xl">
+              Free to start.
+              <br />
+              Fair when you earn.
+            </h2>
+            <p className="mt-5 max-w-sm leading-7 text-white/50">
+              No subscription and no setup fee. StreamLounge only earns when your viewers support you.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[
+              { k: "₹0", t: "To join", d: "Create your page, overlay and QR code for free." },
+              { k: "10%", t: "Platform fee", d: "Taken only from supports you receive. You keep 90%." },
+              { k: "₹0", t: "Monthly cost", d: "No plans or lock-in. Stop any time." },
+            ].map((item) => (
+              <div key={item.t} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+                <p className="text-4xl font-medium tracking-[-0.04em]">{item.k}</p>
+                <p className="mt-2 text-sm font-semibold text-white/80">{item.t}</p>
+                <p className="mt-3 text-sm leading-6 text-white/55">{item.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
      <section id="faq" className="ss-section ss-scroll-reveal mt-24 px-6">
         <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <p className="ss-eyebrow">03 / QUESTIONS</p>
+            <p className="ss-eyebrow">04 / QUESTIONS</p>
             <h2 className="mt-5 text-4xl font-medium tracking-[-0.04em] sm:text-5xl">
               A few things
               <br />

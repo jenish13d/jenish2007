@@ -310,6 +310,8 @@ export default function CreatorPage() {
   const username = cleanUsername(params?.username);
 
   const [profile, setProfile] = useState<Profile | null>(null);
+  // True when the signed-in owner is looking at their own private page.
+  const [ownerPreview, setOwnerPreview] = useState(false);
   const [loading, setLoading] = useState(true);
   const [creatorInteractions, setCreatorInteractions] = useState<CreatorInteraction[]>([]);
   const [interactionsLoading, setInteractionsLoading] = useState(true);
@@ -535,11 +537,28 @@ export default function CreatorPage() {
         console.error("PUBLIC CREATOR:", error);
       }
 
-      setProfile(data as Profile | null);
+      let row = data as Profile | null;
+      if (!row) {
+        // Not public: the owner may still preview it. RLS only returns a
+        // private profile to its owner, so everyone else still sees "not found".
+        const { data: own } = await supabase
+          .from("creator_profiles")
+          .select(
+            "id, creator_name, username, bio, profile_image_url, banner_image_url, instagram_url, youtube_url, twitch_url, kick_url, discord_url, public_page_enabled",
+          )
+          .eq("username", username)
+          .maybeSingle();
+        if (own) {
+          row = own as Profile;
+          setOwnerPreview(true);
+        }
+      }
+
+      setProfile(row);
       setLoading(false);
 
-      if (data?.id) {
-        await loadInteractions(data.id, data.username || username);
+      if (row?.id) {
+        await loadInteractions(row.id, row.username || username);
       } else {
         setInteractionsLoading(false);
       }
@@ -1407,6 +1426,12 @@ export default function CreatorPage() {
         background: PAGE_BG,
       }}
     >
+      {ownerPreview && (
+        <div className="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-amber-300 px-4 py-2 text-center text-xs font-semibold text-[#1F1500]">
+          <span>Preview: your page is private, so only you can see it. Viewers can&apos;t pay yet.</span>
+          <Link href="/creator" className="underline underline-offset-2">Publish it on the Creator Page</Link>
+        </div>
+      )}
       <div aria-hidden="true" className="ambient-lights">
         <span className="ambient-orb ambient-orb-one" />
         <span className="ambient-orb ambient-orb-two" />
@@ -1440,15 +1465,15 @@ export default function CreatorPage() {
           <nav className="hidden gap-8 text-xs font-semibold text-[#8EA4B8] md:flex">
             <Link href="/">Home</Link>
 
-            <Link href="/">Explore</Link>
+            <Link href="/loungeboard">Explore</Link>
 
             <Link href="/signup" className="text-[#6CCEB0]">
               For Creators
             </Link>
 
-            <Link href="/">Pricing</Link>
+            <Link href="/#pricing">Pricing</Link>
 
-            <Link href="/">FAQ</Link>
+            <Link href="/#faq">FAQ</Link>
           </nav>
 
           <button
@@ -1528,8 +1553,8 @@ export default function CreatorPage() {
                 </div>
               </div>
 
-              <button className="w-full rounded-xl bg-gradient-to-r from-[#4D8AFF] to-[#54A3BB] py-3 text-xs font-semibold shadow-[0_0_30px_rgba(91,139,255,.35)]">
-                + Follow
+              <button type="button" onClick={copyLink} className="w-full rounded-xl bg-gradient-to-r from-[#4D8AFF] to-[#54A3BB] py-3 text-xs font-semibold shadow-[0_0_30px_rgba(91,139,255,.35)]">
+                {copied ? "✓ Link copied" : "↗ Share this page"}
               </button>
 
               <div className="mt-3 grid grid-cols-5 gap-1.5">
@@ -1768,8 +1793,8 @@ export default function CreatorPage() {
               </div>
             </div>
 
-            <button className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#4D8AFF] to-[#54A3BB] py-3.5 text-xs font-semibold">
-              + Follow
+            <button type="button" onClick={copyLink} className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#4D8AFF] to-[#54A3BB] py-3.5 text-xs font-semibold">
+              {copied ? "✓ Link copied" : "↗ Share this page"}
             </button>
 
             <div className="mt-3 grid grid-cols-5 gap-2">

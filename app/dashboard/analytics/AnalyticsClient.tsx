@@ -20,7 +20,6 @@ import {
 import {
   AlertCircle,
   BarChart3,
-  Bell,
   CalendarDays,
   ChevronDown,
   CreditCard,
@@ -940,14 +939,6 @@ export default function AnalyticsClient() {
             </div>
 
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                className="an-icon-btn hidden p-3 sm:inline-flex"
-                aria-label="Notifications"
-              >
-                <Bell size={18} />
-              </button>
-
               <div className="an-glass flex items-center gap-3 !rounded-2xl px-3 py-2">
                 {effectiveAvatarUrl && !avatarError ? (
                   <img

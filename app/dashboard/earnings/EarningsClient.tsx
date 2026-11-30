@@ -8,7 +8,6 @@ import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
 import DashboardSidebar from "@/app/component/DashboardSidebar";
 import {
   BarChart3,
-  Bell,
   CalendarDays,
   Check,
   ChevronDown,
@@ -636,7 +635,7 @@ export default function EarningsClient() {
       "Supporter",
       "Interaction",
       "Gross Amount (INR)",
-      "Live Lounge Fee (10%) (INR)",
+      "StreamLounge Fee (10%) (INR)",
       "You Receive (INR)",
       "Payment Status",
       "Submission ID",
@@ -740,17 +739,11 @@ export default function EarningsClient() {
               </h1>
 
               <p className="er-muted mt-3 text-base">
-                Track your earnings, interactions and grow with Live Lounge.
+                Track your earnings, interactions and grow with StreamLounge.
               </p>
             </div>
 
             <div className="flex items-center gap-3">
-              <button
-                aria-label="Notifications"
-                className="er-glass hidden !rounded-2xl p-3 text-[#B8C7D6] transition hover:text-white sm:block"
-              >
-                <Bell size={18} />
-              </button>
 
               <div className="er-glass flex items-center gap-3 !rounded-2xl px-3 py-2">
                 {effectiveAvatarUrl && !avatarError ? (
@@ -928,7 +921,7 @@ export default function EarningsClient() {
             />
 
             <StatCard
-              title="Live Lounge Fee"
+              title="StreamLounge Fee"
               value={Number(platformFee) || 0}
               format={(n) => money(Math.round(n))}
               subtitle="Platform fee (10% cut)"
@@ -1080,7 +1073,7 @@ export default function EarningsClient() {
                     <div className="flex items-center gap-3">
                       <span className="h-3 w-3 rounded-full bg-[#A78BFA] shadow-[0_0_10px_rgba(167,139,250,.7)]" />
 
-                      <span className="text-sm text-[#C8D4EA]">Live Lounge Fee (10%)</span>
+                      <span className="text-sm text-[#C8D4EA]">StreamLounge Fee (10%)</span>
                     </div>
 
                     <span className="font-semibold">{money(platformFee)}</span>
@@ -1128,7 +1121,7 @@ export default function EarningsClient() {
                     <th>Supporter</th>
                     <th>Interaction</th>
                     <th>Amount</th>
-                    <th>Live Lounge Fee</th>
+                    <th>StreamLounge Fee</th>
                     <th>You Receive</th>
                     <th>Status</th>
                   </tr>
@@ -1206,7 +1199,7 @@ export default function EarningsClient() {
 
           {/* FOOTER */}
           <div className="er-muted mt-6 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-[11px] sm:flex-row">
-            <span>Live Lounge · Creator Earnings</span>
+            <span>StreamLounge · Creator Earnings</span>
 
             <span>Platform fee: 10% · Creator share: 90%</span>
           </div>
