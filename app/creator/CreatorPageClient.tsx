@@ -6,6 +6,7 @@ import { getBrowserClient } from "@/lib/platform/browser";
 import DashboardSidebar from "@/app/component/DashboardSidebar";
 import StreamLoader from "@/app/component/StreamLoader";
 import LoadError from "@/app/component/LoadError";
+import ImageUploadField from "@/app/component/ImageUploadField";
 import { loginUrl, resolveClientAuth } from "@/lib/platform/client-auth";
 
 type Profile = {
@@ -16,13 +17,6 @@ type Profile = {
   profile_image_url: string;
   banner_image_url: string;
 
-  youtube_connected: boolean;
-  youtube_channel_id: string;
-  youtube_channel_name: string;
-  youtube_handle: string;
-  youtube_avatar_url: string;
-  youtube_banner_url: string;
-  youtube_subscribers: number;
 
   instagram_url: string;
   youtube_url: string;
@@ -39,13 +33,6 @@ const emptyProfile: Profile = {
   profile_image_url: "",
   banner_image_url: "",
 
-  youtube_connected: false,
-  youtube_channel_id: "",
-  youtube_channel_name: "",
-  youtube_handle: "",
-  youtube_avatar_url: "",
-  youtube_banner_url: "",
-  youtube_subscribers: 0,
 
   instagram_url: "",
   youtube_url: "",
@@ -94,6 +81,7 @@ export default function CreatorPageClient() {
 
   const [profile, setProfile] = useState<Profile>(emptyProfile);
   const [userEmail, setUserEmail] = useState("");
+  const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -232,6 +220,7 @@ export default function CreatorPageClient() {
     }
 
     setUserEmail(auth.user.email || "");
+    setUserId(auth.user.id);
 
     const { data, error } = await supabase
       .from("creator_profiles")
@@ -242,14 +231,6 @@ export default function CreatorPageClient() {
         bio,
         profile_image_url,
         banner_image_url,
-
-        youtube_connected,
-        youtube_channel_id,
-        youtube_channel_name,
-        youtube_handle,
-        youtube_avatar_url,
-        youtube_banner_url,
-        youtube_subscribers,
 
         instagram_url,
         youtube_url,
@@ -277,14 +258,6 @@ export default function CreatorPageClient() {
 
         profile_image_url: data.profile_image_url || "",
         banner_image_url: data.banner_image_url || "",
-
-        youtube_connected: Boolean(data.youtube_connected),
-        youtube_channel_id: data.youtube_channel_id || "",
-        youtube_channel_name: data.youtube_channel_name || "",
-        youtube_handle: data.youtube_handle || "",
-        youtube_avatar_url: data.youtube_avatar_url || "",
-        youtube_banner_url: data.youtube_banner_url || "",
-        youtube_subscribers: Number(data.youtube_subscribers || 0),
 
         instagram_url: data.instagram_url || "",
         youtube_url: data.youtube_url || "",
@@ -356,9 +329,6 @@ export default function CreatorPageClient() {
         username,
         bio: profile.bio.trim(),
 
-        profile_image_url: profile.profile_image_url.trim(),
-        banner_image_url: profile.banner_image_url.trim(),
-
         instagram_url: profile.instagram_url.trim(),
         youtube_url: profile.youtube_url.trim(),
         twitch_url: profile.twitch_url.trim(),
@@ -392,42 +362,21 @@ export default function CreatorPageClient() {
     setSaving(false);
   }
 
-  function connectYouTube() {
-    window.location.href = "/api/auth/youtube/start";
-  }
+  const effectiveAvatar = profile.profile_image_url;
 
-  function formatSubscribers(value: number) {
-    if (!value) return "0";
+  const effectiveBanner = profile.banner_image_url;
 
-    return new Intl.NumberFormat("en-IN", {
-      notation: "compact",
-      maximumFractionDigits: 1,
-    }).format(value);
-  }
+  const displayName = profile.creator_name || "Creator";
 
-  const effectiveAvatar =
-    profile.youtube_avatar_url || profile.profile_image_url;
-
-  const effectiveBanner =
-    profile.youtube_banner_url || profile.banner_image_url;
-
-  const displayName =
-    profile.youtube_channel_name ||
-    profile.creator_name ||
-    "Creator";
-
-  const displayHandle =
-    profile.youtube_handle ||
-    profile.username ||
-    "username";
+  const displayHandle = profile.username || "username";
 
   // A live, useful setup meter for the Creator Studio panel.
   const essentials = [
     { label: "Name", done: Boolean(profile.creator_name.trim()), tab: "profile" },
     { label: "Username", done: Boolean(profile.username.trim()), tab: "profile" },
     { label: "Bio", done: Boolean(profile.bio.trim()), tab: "profile" },
-    { label: "Photo", done: Boolean(profile.profile_image_url.trim() || profile.youtube_avatar_url.trim()), tab: "visuals" },
-    { label: "Banner", done: Boolean(profile.banner_image_url.trim() || profile.youtube_banner_url.trim()), tab: "visuals" },
+    { label: "Photo", done: Boolean(profile.profile_image_url.trim()), tab: "visuals" },
+    { label: "Banner", done: Boolean(profile.banner_image_url.trim()), tab: "visuals" },
     { label: "Socials", done: Boolean(profile.youtube_url.trim() || profile.instagram_url.trim() || profile.twitch_url.trim() || profile.kick_url.trim() || profile.discord_url.trim()), tab: "socials" },
   ];
   const completionChecks = essentials.map((e) => e.done);
@@ -628,9 +577,6 @@ export default function CreatorPageClient() {
                     <div className="min-w-0 pb-2">
                       <div className="flex items-center gap-2">
                         <h2 className="truncate text-2xl font-semibold tracking-[-0.045em] sm:text-[32px]">{displayName}</h2>
-                        {profile.youtube_connected && (
-                          <span className="text-[#5EEAD4]" title="YouTube verified"><Ico name="verified" size={20} filled /></span>
-                        )}
                       </div>
                       <p className="mt-1 text-sm text-[#8A97B5]">@{displayHandle}</p>
                     </div>
@@ -650,20 +596,11 @@ export default function CreatorPageClient() {
                 </p>
 
                 {/* stats */}
-                <div className={`mt-6 grid gap-3 ${isMobilePreview ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4"}`}>
-                  <ViewerStat value={formatSubscribers(profile.youtube_subscribers)} label="Subscribers" />
+                <div className={`mt-6 grid gap-3 grid-cols-3`}>
                   <ViewerStat value="₹0" label="Support" />
                   <ViewerStat value="0" label="Interactions" />
                   <ViewerStat value="LIVE" label="Status" live />
                 </div>
-
-                {profile.youtube_connected && (
-                  <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#CBD5E1]">
-                    <span className="text-[#FB7185]"><Ico name="youtube" size={15} /></span>
-                    YouTube connected
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#5EEAD4] shadow-[0_0_8px_#5EEAD4]" />
-                  </div>
-                )}
 
                 {/* socials */}
                 <div className="mt-6 flex flex-wrap gap-2">
@@ -833,28 +770,6 @@ export default function CreatorPageClient() {
 
                 <PanelTextarea label="Bio" value={profile.bio} placeholder="Tell viewers about yourself..." onChange={(v) => update("bio", v)} />
 
-                {profile.youtube_connected && (
-                  <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4">
-                    <div className="flex items-center gap-3">
-                      {profile.youtube_avatar_url && !avatarFailed ? (
-                        <img src={profile.youtube_avatar_url} alt="" onError={() => setAvatarFailed(true)} className="h-11 w-11 rounded-2xl object-cover" />
-                      ) : (
-                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5EEAD4] to-[#7C5CFF] font-semibold text-[#04201C]">
-                          {displayName.charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold">{profile.youtube_channel_name || displayName}</p>
-                        <p className="mt-0.5 text-[10px] text-[#8A97B5]">{formatSubscribers(profile.youtube_subscribers)} subscribers</p>
-                      </div>
-                    </div>
-                    <div className="mt-3 flex items-center gap-2 text-[10px] text-[#5EEAD4]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#5EEAD4]" />
-                      YouTube account connected
-                    </div>
-                  </div>
-                )}
-
                 <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">Public URL</p>
                   <button
@@ -877,33 +792,20 @@ export default function CreatorPageClient() {
 
             {activePanel === "visuals" && (
               <div key="visuals" className="cs-panel space-y-5">
-                <PanelInput label="Profile image URL" value={profile.profile_image_url} placeholder="https://..." onChange={(v) => update("profile_image_url", v)} />
-                <PanelInput label="Banner image URL" value={profile.banner_image_url} placeholder="https://..." onChange={(v) => update("banner_image_url", v)} />
-
-                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-rose-400/20 bg-rose-500/10 text-rose-300">
-                      <Ico name="youtube" size={20} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold">YouTube Sync</p>
-                      <p className="mt-0.5 text-[11px] text-[#8A97B5]">Import your YouTube identity automatically.</p>
-                    </div>
-                  </div>
-
-                  {profile.youtube_connected ? (
-                    <div className="mt-4">
-                      <div className="rounded-full border border-[#5EEAD4]/20 bg-[#5EEAD4]/10 px-3.5 py-2.5 text-xs font-semibold text-[#9FF3E6]">✓ YouTube connected</div>
-                      <button type="button" onClick={connectYouTube} className="mt-3 w-full rounded-full border border-white/10 bg-white/[0.05] py-3 text-xs font-semibold hover:border-[#5EEAD4]/40 hover:text-[#5EEAD4]">
-                        Reconnect YouTube
-                      </button>
-                    </div>
-                  ) : (
-                    <button type="button" onClick={connectYouTube} className="mt-4 w-full rounded-full border border-white/10 bg-white/[0.05] py-3 text-xs font-semibold hover:border-[#5EEAD4]/40 hover:text-[#5EEAD4]">
-                      Connect YouTube →
-                    </button>
-                  )}
-                </div>
+                <ImageUploadField
+                  kind="avatar"
+                  label="Profile photo"
+                  value={profile.profile_image_url}
+                  userId={userId}
+                  onChange={(url) => { setAvatarFailed(false); update("profile_image_url", url); }}
+                />
+                <ImageUploadField
+                  kind="banner"
+                  label="Banner"
+                  value={profile.banner_image_url}
+                  userId={userId}
+                  onChange={(url) => { setBannerFailed(false); update("banner_image_url", url); }}
+                />
 
                 <div className="overflow-hidden rounded-2xl border border-white/[0.08]">
                   <div
@@ -926,9 +828,9 @@ export default function CreatorPageClient() {
                 </div>
 
                 <div className="rounded-2xl border border-[#5EEAD4]/15 bg-[#5EEAD4]/[0.05] p-4">
-                  <p className="text-xs font-semibold text-[#C4B5FD]">YouTube identity</p>
+                  <p className="text-xs font-semibold text-[#C4B5FD]">Saved instantly</p>
                   <p className="mt-1 text-[11px] leading-5 text-[#8A97B5]">
-                    When YouTube is connected, StreamLounge uses your YouTube channel name, avatar, banner and subscriber count automatically.
+                    Uploads are resized, stripped of location data and saved to your page straight away. Only your current photo and banner are visible to viewers.
                   </p>
                 </div>
               </div>
@@ -947,12 +849,6 @@ export default function CreatorPageClient() {
                   />
                 ))}
 
-                {profile.youtube_connected && (
-                  <div className="rounded-2xl border border-rose-400/15 bg-rose-500/[0.05] p-4">
-                    <p className="text-xs font-semibold text-rose-200">YouTube connected</p>
-                    <p className="mt-1 text-[11px] leading-5 text-[#8A97B5]">Your YouTube channel information is already synced with StreamLounge.</p>
-                  </div>
-                )}
               </div>
             )}
           </div>

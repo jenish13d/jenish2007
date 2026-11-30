@@ -91,15 +91,6 @@ export const serverEnv = {
   /** Independent HMAC key for payment authorisation tokens. */
   paymentSigningSecret: () => requiredSigningSecret("PAYMENT_SIGNING_SECRET"),
 
-  openaiApiKey: () =>
-    required(
-      "OPENAI_API_KEY",
-      "It is needed for text-to-speech and AI sticker generation.",
-    ),
-
-  googleClientId: () => required("GOOGLE_CLIENT_ID"),
-  googleClientSecret: () => required("GOOGLE_CLIENT_SECRET"),
-
   twitchClientId: () => required("TWITCH_CLIENT_ID"),
   twitchClientSecret: () => required("TWITCH_CLIENT_SECRET"),
   kickClientId: () => required("KICK_CLIENT_ID"),
@@ -135,10 +126,6 @@ export function integrationStatus() {
     razorpayWebhook: Boolean(optional("RAZORPAY_WEBHOOK_SECRET")),
     overlaySigning: Boolean(optional("OVERLAY_SIGNING_SECRET")),
     paymentSigning: Boolean(optional("PAYMENT_SIGNING_SECRET")),
-    openai: Boolean(optional("OPENAI_API_KEY")),
-    youtube: Boolean(
-      optional("GOOGLE_CLIENT_ID") && optional("GOOGLE_CLIENT_SECRET"),
-    ),
     database: Boolean(optional("DATABASE_URL")),
     storage: Boolean(optional("BLOB_READ_WRITE_TOKEN") && optional("STORAGE_SIGNING_SECRET")),
     auth: Boolean(optional("BETTER_AUTH_SECRET")),

@@ -65,7 +65,7 @@ function createAuth() {
   return betterAuth({
     appName: "StreamLounge",
     baseURL: authBaseUrl(),
-    // /api/auth/* already hosts the Twitch/Kick/YouTube connect routes.
+    // /api/auth/* already hosts the Twitch/Kick connect routes.
     basePath: AUTH_BASE_PATH,
     secret: requiredSecret(),
     trustedOrigins: trustedOrigins(),

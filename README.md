@@ -53,7 +53,7 @@ lib/
   overlay/                     overlay keys, playback tokens, themes
   storage/                     bucket paths, upload limits, signed URLs
   submissions/repository.ts    submission insertion and overlay queue
-  integrations/youtube.ts      OAuth and Data API
+  ai/providers.ts              free sticker images (Cloudflare / Pollinations) and backup voice
   platform/                    database, logins, files and mail (see below)
 database/
   00_platform.sql              roles, auth.uid(), auth.users, storage.objects
@@ -195,7 +195,6 @@ which is enforced by a primary key and therefore holds across instances.
 - [ ] Webhook URL registered with `payment.captured`, `order.paid`, `refund.processed` and the `payment.dispute.*` events
 - [ ] `curl https://your-domain.com/api/payments/webhook` reports `healthy`
 - [ ] Build log shows `[migrate] database is up to date` (or the files it applied)
-- [ ] Google OAuth redirect URI registered, if YouTube features are in use
 - [ ] `npm run check && npm run build` pass
 
 See `docs/KNOWN_ISSUES.md` for what is not finished.
