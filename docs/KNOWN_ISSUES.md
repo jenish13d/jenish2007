@@ -12,8 +12,8 @@ An honest list, current as of the Neon / Better Auth / Vercel Blob switch
 | Real payments | Razorpay account approval → `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Checkout returns "Could not reach the payment gateway". Razorpay **test** keys work the same way for demos. |
 | Webhook delivery | Same keys + webhook URL in Razorpay | — |
 | Creator payouts | Razorpay Route approval, then `update public.platform_settings set payouts_enabled = true;` | Withdrawals are refused inside the database. |
-| AI stickers, server TTS voice | `OPENAI_API_KEY` | Those interactions stay off. |
-| YouTube / Twitch / Kick connect | OAuth apps + keys; Google verification for YouTube (weeks) | Only listed test users can connect YouTube. |
+| Faster stickers + backup OBS voice | Free Cloudflare account → `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN` (Workers AI) | Stickers already work via Pollinations (keyless, rate-limited). OBS uses the browser's own voices; if OBS has none, the on-screen alert carries the message. |
+| Twitch / Kick connect | OAuth apps + keys | Not shown as available. YouTube account connection was removed on purpose (1 Dec); the channel link field remains. |
 | Custom domain | The client buys it and adds DNS records | Site runs on `streamlounge-rho.vercel.app`. |
 | Email from a branded address | A domain verified in Resend | Mail is sent from `streamlounge.lumvik@gmail.com` (Gmail limit ~500/day). |
 
