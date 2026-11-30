@@ -252,7 +252,7 @@ useEffect(() => {
       </section>
 
       {/* FOR CREATORS */}
-      <section id="for-creators"className="ss-section ss-scroll-reveal">
+      <section id="for-creators" className="ss-section ss-scroll-reveal px-6">
         <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2">
           <div>
             <p className="ss-eyebrow">02 / YOUR COMMUNITY</p>
@@ -302,7 +302,7 @@ useEffect(() => {
           </div>
         </div>
       </section>
-     <section id="faq" className="ss-section ss-scroll-reveal mt-24">
+     <section id="faq" className="ss-section ss-scroll-reveal mt-24 px-6">
         <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-[0.8fr_1.2fr]">
           <div>
             <p className="ss-eyebrow">03 / QUESTIONS</p>
