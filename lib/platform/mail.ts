@@ -42,24 +42,35 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+// Deliberately plain: light background, one link, no images or symbols.
+// Heavily styled dark HTML scores worse with spam filters than a simple note.
 function layout(heading: string, body: string, actionLabel: string, actionUrl: string): string {
   const url = escapeHtml(actionUrl);
-  return `<!doctype html><html><body style="margin:0;background:#070B1F;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#E5E7EB">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#0B1130;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:32px">
-<tr><td style="font-size:20px;font-weight:600;color:#fff;padding-bottom:4px">ϟ Stream<span style="color:#A78BFA">Lounge</span></td></tr>
-<tr><td style="font-size:18px;font-weight:600;color:#fff;padding:20px 0 8px">${escapeHtml(heading)}</td></tr>
-<tr><td style="font-size:14px;line-height:1.6;color:#CBD5E1">${body}</td></tr>
-<tr><td style="padding:24px 0"><a href="${url}" style="display:inline-block;background:#5EEAD4;color:#04201C;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px">${escapeHtml(actionLabel)}</a></td></tr>
-<tr><td style="font-size:12px;line-height:1.6;color:#64748B">If the button doesn't work, paste this link into your browser:<br><span style="word-break:break-all">${url}</span></td></tr>
-<tr><td style="font-size:12px;color:#64748B;padding-top:20px;border-top:1px solid rgba(255,255,255,.08)">If you didn't ask for this, you can ignore this email.</td></tr>
-</table>
-<p style="font-size:11px;color:#475569;margin-top:16px">Designed &amp; engineered by Lumvik Solutions</p>
-</td></tr></table></body></html>`;
+  return `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#f6f7f9;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:28px">
+<tr><td style="font-size:18px;font-weight:bold;color:#111827;padding-bottom:12px">StreamLounge</td></tr>
+<tr><td style="font-size:16px;font-weight:bold;color:#111827;padding-bottom:8px">${escapeHtml(heading)}</td></tr>
+<tr><td style="font-size:14px;line-height:1.6;color:#374151">${body}</td></tr>
+<tr><td style="padding:22px 0"><a href="${url}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:8px">${escapeHtml(actionLabel)}</a></td></tr>
+<tr><td style="font-size:12px;line-height:1.6;color:#6b7280">Or copy this link into your browser:<br><span style="word-break:break-all">${url}</span></td></tr>
+<tr><td style="font-size:12px;color:#6b7280;padding-top:18px">You received this because this address was used on StreamLounge. If that wasn't you, ignore this email.</td></tr>
+</table></td></tr></table></body></html>`;
 }
 
 async function send(to: string, subject: string, html: string, text: string): Promise<void> {
-  await getTransporter().sendMail({ from: fromAddress(), to, subject, html, text });
+  await getTransporter().sendMail({
+    from: fromAddress(),
+    to,
+    subject,
+    html,
+    text,
+    headers: {
+      // Marks the mail as an automatic, one-to-one transactional message.
+      "Auto-Submitted": "auto-generated",
+      "X-Auto-Response-Suppress": "All",
+    },
+  });
 }
 
 export async function sendVerificationEmail(to: string, name: string, url: string): Promise<void> {

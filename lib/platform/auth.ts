@@ -4,6 +4,8 @@ import { twoFactor } from "better-auth/plugins";
 
 import { MissingConfigError } from "../env.ts";
 import { getAuthPool, withService } from "./db.ts";
+import { after } from "next/server";
+
 import { sendPasswordResetEmail, sendVerificationEmail } from "./mail.ts";
 
 /**
@@ -81,6 +83,11 @@ function createAuth() {
     advanced: {
       database: { generateId: "uuid" },
       cookiePrefix: "streamlounge",
+      // Better Auth answers before slow work (sending email) finishes. On
+      // Vercel that work must be handed to after(); otherwise the function is
+      // frozen when the response goes out and the email only leaves on a later
+      // request — the "confirmation mail arrives late" bug.
+      backgroundTasks: { handler: after },
     },
     emailAndPassword: {
       enabled: true,

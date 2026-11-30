@@ -138,7 +138,10 @@ export function createOrder(params: {
   /** Signed-in viewer, from the server session. Omitted for guests. */
   viewerUserId?: string | null;
 }): Promise<GatewayResult<RazorpayOrder>> {
-  const receipt = `sl_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
+  // Receipt carries the creator's username so payments can be searched by
+  // creator in the Razorpay dashboard (max 40 characters).
+  const who = params.creatorUsername.replace(/[^a-z0-9_]/gi, "").slice(0, 20) || "creator";
+  const receipt = `${who}_${Date.now().toString(36)}_${crypto.randomBytes(3).toString("hex")}`.slice(0, 40);
 
   return gatewayFetch<RazorpayOrder>("/orders", {
     method: "POST",
