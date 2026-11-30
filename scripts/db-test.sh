@@ -12,14 +12,18 @@ trap cleanup EXIT
 RUNAS=""; if [ "$(id -u)" = 0 ]; then chown -R postgres "$DATA" 2>/dev/null || { useradd -r postgres; chown -R postgres "$DATA"; }; RUNAS="runuser -u postgres --"; fi
 $RUNAS "$PGBIN/initdb" -D "$DATA" -A trust -U postgres >/dev/null
 $RUNAS "$PGBIN/pg_ctl" -D "$DATA" -o "-p $PORT -k /tmp" -l "$DATA/log" start >/dev/null
-PSQL="psql -h /tmp -p $PORT -U postgres -v ON_ERROR_STOP=1 -q -X"
-$PSQL -c "create database sl" >/dev/null
+# Neon's database owner is NOT a superuser (it has CREATEROLE/CREATEDB), so the
+# schema is loaded and tested as an ordinary owner role, never as postgres.
+ADMIN="psql -h /tmp -p $PORT -U postgres -v ON_ERROR_STOP=1 -q -X"
+$ADMIN -c "create role app_owner login createrole createdb nosuperuser" >/dev/null
+$ADMIN -c "create database sl owner app_owner" >/dev/null
+PSQL="psql -h /tmp -p $PORT -U app_owner -v ON_ERROR_STOP=1 -q -X"
 run(){ echo "== $1"; $PSQL -d sl -f "$1"; }
-run "$ROOT/supabase/tests/00_supabase_shim.sql"
-run "$ROOT/supabase/baseline/0_live_schema_2026-11-19.sql"
-run "$ROOT/supabase/tests/01_seed_like_production.sql"
-for f in "$ROOT"/supabase/migrations/*.sql; do run "$f"; done
+run "$ROOT/database/00_platform.sql"
+run "$ROOT/database/baseline/0_live_schema_2026-11-19.sql"
+run "$ROOT/database/tests/01_seed_like_production.sql"
+for f in "$ROOT"/database/migrations/*.sql; do run "$f"; done
 echo "== re-running every migration to prove idempotency"
-for f in "$ROOT"/supabase/migrations/*.sql; do $PSQL -d sl -f "$f" >/dev/null; done
-for f in "$ROOT"/supabase/tests/[1-9]*_test_*.sql; do run "$f"; done
+for f in "$ROOT"/database/migrations/*.sql; do $PSQL -d sl -f "$f" >/dev/null; done
+for f in "$ROOT"/database/tests/[1-9]*_test_*.sql; do run "$f"; done
 echo "ALL DATABASE TESTS PASSED"

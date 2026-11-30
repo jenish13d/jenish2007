@@ -221,10 +221,9 @@ REVOKE ALL ON FUNCTION public.get_public_interactions(text) FROM PUBLIC;
 -- Grant execution to unauthenticated (anon) and authenticated viewers
 GRANT EXECUTE ON FUNCTION public.get_public_interactions(text) TO anon, authenticated;
 
--- Ensure standard administrative ownership for SECURITY DEFINER execution in Supabase
--- Note: In standard Supabase projects, the administrative database role is 'postgres'.
--- If your environment uses a different admin role (e.g. 'supabase_admin'), adjust accordingly.
-ALTER FUNCTION public.get_public_interactions(text) OWNER TO postgres;
+-- SECURITY DEFINER runs as the owner: keep it owned by the schema owner (the
+-- role running migrations — neondb_owner on Neon), never a superuser.
+ALTER FUNCTION public.get_public_interactions(text) OWNER TO CURRENT_USER;
 
 -- Document function purpose in PostgreSQL catalog
 COMMENT ON FUNCTION public.get_public_interactions(text) IS
