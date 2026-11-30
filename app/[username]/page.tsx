@@ -9,6 +9,7 @@ import { useParams } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 import LivePreview from "@/app/component/LivePreview";
+import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 type Profile = {
   id: string;
@@ -2945,8 +2946,9 @@ export default function CreatorPage() {
           FOOTER
       ====================================================== */}
 
-      <footer className="border-t border-[#34536A]/50 py-6 text-center">
-        <p className="text-[9px] text-[#61758A]">? Powered by StreamLounge</p>
+      <footer className="flex flex-col items-center gap-3 border-t border-[#34536A]/50 py-6 text-center">
+        <p className="text-[10px] text-[#61758A]">ϟ StreamLounge</p>
+        <PoweredByLumvik variant="compact" />
       </footer>
     </main>
   );

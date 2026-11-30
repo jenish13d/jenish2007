@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 /* ---------------------------------------------------------------
    Edit the hrefs here if any of your routes are different.
@@ -229,6 +230,10 @@ export default function DashboardSidebar({
                 →
               </span>
             </button>
+          </div>
+
+          <div className="mt-3 flex justify-center">
+            <PoweredByLumvik variant="compact" />
           </div>
         </div>
       </aside>

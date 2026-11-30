@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, Suspense, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
+import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 import {
   DEFAULT_OVERLAY_THEME,
   isValidOverlayTheme,
@@ -996,6 +997,8 @@ function OBSOverlayInner() {
           }
         }
       `}</style>
+
+      <PoweredByLumvik variant="watermark" />
     </main>
   );
 }

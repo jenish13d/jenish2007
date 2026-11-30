@@ -73,6 +73,13 @@ export default function StreamLoader({
             {messages[index % messages.length]}
           </span>
         </p>
+
+        <p className="mt-8 text-[10px] tracking-[0.22em] text-[#475569]">
+          POWERED BY{" "}
+          <span style={{ fontFamily: 'Zodiak, "Iowan Old Style", Georgia, serif', letterSpacing: "0.04em" }} className="text-[#94A3B8]">
+            Lumvik Solutions
+          </span>
+        </p>
       </div>
 
       <style jsx global>{`

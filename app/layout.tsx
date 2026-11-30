@@ -14,12 +14,16 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "StreamLounge — viewer interactions for live streamers",
+    default: "StreamLounge — viewer interactions for live streamers · Powered by Lumvik Solutions",
     template: "%s · StreamLounge",
   },
   description:
     "StreamLounge lets your viewers trigger alerts on your stream: messages read aloud, voice notes, soundboard clips, AI stickers, spin wheels and tasks. Works with OBS.",
   applicationName: "StreamLounge",
+  authors: [{ name: "Lumvik Solutions", url: "https://lumvik-solutions.vercel.app" }],
+  creator: "Lumvik Solutions",
+  publisher: "Lumvik Solutions",
+  generator: "Lumvik Solutions",
   openGraph: {
     title: "StreamLounge",
     description:

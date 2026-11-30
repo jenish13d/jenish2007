@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 const features = [
   { icon: "✳", name: "Live chat", detail: "Messages become moments" },
@@ -279,6 +280,10 @@ export default function SignupClient() {
             Already part of the community?{" "}
             <Link href="/login">Sign in here</Link>
           </p>
+
+          <div style={{ marginTop: 16, display: "flex", justifyContent: "center" }}>
+            <PoweredByLumvik variant="compact" />
+          </div>
         </div>
       </section>
 

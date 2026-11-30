@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNextPath } from "@/lib/http/safe-redirect";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 function LoginForm() {
   const supabase = getSupabaseBrowserClient();
@@ -465,6 +466,10 @@ function LoginForm() {
           <p className="mt-5 text-center text-[10px] tracking-[0.16em] text-white/40">
             STREAMLOUNGE <span className="mx-1.5">·</span> YOUR CREATOR SPACE
           </p>
+
+          <div className="mt-4 flex justify-center">
+            <PoweredByLumvik variant="compact" />
+          </div>
         </div>
       </section>
     </main>
