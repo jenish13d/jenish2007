@@ -254,15 +254,15 @@ export default function SignupClient() {
               <div className="ss-new-next">
                 <div className="ss-new-next-icon">02</div>
                 <div>
-                  <strong>Connect your channel</strong>
-                  <p>You can set up your YouTube connection after signup.</p>
+                  <strong>Set up your page</strong>
+                  <p>Add your photo, choose interactions and publish your page after signup.</p>
                 </div>
                 <span className="ss-new-next-arrow">→</span>
               </div>
 
               <p className="ss-new-terms">
                 By continuing, you agree to our{" "}
-                <span>Terms</span> and <span>Privacy Policy</span>.
+                <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.
               </p>
             </div>
           </div>
@@ -832,7 +832,7 @@ export default function SignupClient() {
           text-align: center;
         }
 
-        .ss-new-terms span { color: #c4b5fd; }
+        .ss-new-terms span, .ss-new-terms a { color: #c4b5fd; }
 
         .ss-new-bottom {
           margin: 20px 0 0;

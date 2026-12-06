@@ -58,6 +58,13 @@ const PANEL_TABS = [
 ];
 
 /* Preview only. AI Stickers stay hidden from the UI. */
+// Usernames that would clash with a site page (streamlounge.in/<name>).
+// Mirrors the creator_profiles_username_not_reserved check (migration 0018).
+const RESERVED_USERNAMES = new Set([
+  "admin", "api", "auth", "c", "contact", "creator", "dashboard", "login", "loungeboard",
+  "me", "obs", "privacy", "refunds", "shipping", "signup", "terms", "support", "help",
+]);
+
 // How each interaction type appears in the viewer preview. Only the ones the
 // creator has switched on (Dashboard → Configure) are shown, so the preview
 // matches the public page exactly.
@@ -346,6 +353,12 @@ export default function CreatorPageClient() {
 
     if (username.length < 3) {
       setSaveError("Username must be at least 3 characters (letters, numbers, underscores).");
+      setSaving(false);
+      return;
+    }
+
+    if (RESERVED_USERNAMES.has(username)) {
+      setSaveError(`"@${username}" is reserved for a StreamLounge page. Please choose another username.`);
       setSaving(false);
       return;
     }
