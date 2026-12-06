@@ -3141,41 +3141,7 @@ function NumberSetting({
       </p>
 
       <div className="flex items-center gap-3 mt-3">
-        <input
-          type="number"
-          min={min}
-          max={max}
-          value={value}
-          onChange={(event) => {
-            let next =
-              Number(
-                event.target.value
-              );
-
-            if (
-              !Number.isFinite(
-                next
-              )
-            ) {
-              next = min;
-            }
-
-            next = Math.max(
-              min,
-              next
-            );
-
-            if (
-              max !== undefined
-            ) {
-              next = Math.min(
-                max,
-                next
-              );
-            }
-
-            onChange(next);
-          }}
+        <NumberDraftInput value={value} min={min} max={max} onChange={onChange}
           className="w-full h-12 rounded-xl border border-white/[0.08] bg-[#0A0E1F] px-4 text-lg font-black text-white outline-none focus:border-[#5EEAD4]"
         />
 
@@ -3781,5 +3747,67 @@ function EarningPotential({
         Just a what-if, not a forecast. Your real numbers live under Earnings.
       </p>
     </div>
+  );
+}
+
+/**
+ * Number field that lets people type freely (clear it, type "7") and only
+ * clamps to min/max when they leave the field. Clamping on every keystroke
+ * turned an empty field into the minimum, so "6" became "36".
+ */
+function NumberDraftInput({
+  value,
+  min,
+  max,
+  onChange,
+  className,
+}: {
+  value: number;
+  min: number;
+  max?: number;
+  onChange: (value: number) => void;
+  className?: string;
+}) {
+  const [draft, setDraft] = useState(String(value));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) setDraft(String(value));
+  }, [value, focused]);
+
+  const commit = (raw: string) => {
+    let next = Number(raw);
+    if (raw.trim() === "" || !Number.isFinite(next)) next = value;
+    next = Math.max(min, Math.round(next));
+    if (max !== undefined) next = Math.min(max, next);
+    setDraft(String(next));
+    if (next !== value) onChange(next);
+  };
+
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={min}
+      max={max}
+      value={draft}
+      onFocus={() => setFocused(true)}
+      onChange={(event) => {
+        const raw = event.target.value;
+        setDraft(raw);
+        const n = Number(raw);
+        if (raw.trim() !== "" && Number.isFinite(n) && n >= min && (max === undefined || n <= max)) {
+          onChange(Math.round(n));
+        }
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        commit(event.target.value);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") (event.target as HTMLInputElement).blur();
+      }}
+      className={className}
+    />
   );
 }
