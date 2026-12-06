@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { LoaderSignature } from "@/app/component/StreamLoader";
 import { createPortal } from "react-dom";
 
 import Link from "next/link";
@@ -371,6 +372,9 @@ export default function CreatorPage() {
   const [generatingSticker, setGeneratingSticker] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+  /* Creator's "Maximum Recording" setting (Dashboard → Configure → Audio). */
+  const [audioLimit, setAudioLimit] = useState(8);
+  const audioLimitRef = useRef(8);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -614,6 +618,14 @@ export default function CreatorPage() {
       });
       const limitRow = Array.isArray(settingsRows) ? (settingsRows[0] as { message_max_length?: number } | undefined) : undefined;
       if (limitRow?.message_max_length) setMessageLimit(limitRow.message_max_length);
+
+      const { data: audioSeconds } = await supabase.rpc("get_public_audio_limit", {
+        p_username: lookupUsername,
+      });
+      if (typeof audioSeconds === "number" && audioSeconds > 0) {
+        setAudioLimit(audioSeconds);
+        audioLimitRef.current = audioSeconds;
+      }
 
       if (error) {
         console.error("PUBLIC CREATOR INTERACTIONS RPC ERROR:", error);
@@ -893,9 +905,25 @@ export default function CreatorPage() {
     if (!file) return;
     if (!file.type.startsWith("audio/")) { alert("Please select an audio file."); return; }
     if (file.size > 10 * 1024 * 1024) { alert("Audio file must be under 10MB."); return; }
-    if (audioPreviewUrl) URL.revokeObjectURL(audioPreviewUrl);
-    setAudioFile(file);
-    setAudioPreviewUrl(URL.createObjectURL(file));
+    const url = URL.createObjectURL(file);
+    const probe = new Audio();
+    probe.preload = "metadata";
+    probe.onloadedmetadata = () => {
+      const limit = audioLimitRef.current;
+      if (Number.isFinite(probe.duration) && probe.duration > limit + 0.5) {
+        URL.revokeObjectURL(url);
+        alert(`Voice notes can be up to ${limit} seconds. This file is ${Math.round(probe.duration)} seconds.`);
+        return;
+      }
+      if (audioPreviewUrl) URL.revokeObjectURL(audioPreviewUrl);
+      setAudioFile(file);
+      setAudioPreviewUrl(url);
+    };
+    probe.onerror = () => {
+      URL.revokeObjectURL(url);
+      alert("That audio file could not be read. Try an MP3, M4A or WebM file.");
+    };
+    probe.src = url;
   }
 
   async function startRecording() {
@@ -921,13 +949,13 @@ export default function CreatorPage() {
       setIsRecording(true);
       setRecordingSeconds(0);
       if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
+      const startedAt = Date.now();
+      const limit = audioLimitRef.current;
       recordingTimerRef.current = setInterval(() => {
-        setRecordingSeconds((previous) => {
-          const next = previous + 1;
-          if (next >= 60) stopRecording();
-          return next;
-        });
-      }, 1000);
+        const elapsed = Math.min(limit, Math.floor((Date.now() - startedAt) / 1000));
+        setRecordingSeconds(elapsed);
+        if (Date.now() - startedAt >= limit * 1000) stopRecording();
+      }, 200);
     } catch (error) {
       console.error("RECORDING ERROR:", error);
       alert("Microphone permission is required to record audio.");
@@ -1394,6 +1422,7 @@ export default function CreatorPage() {
           <b />
         </div>
         <p className="ss-loader-label">Loading</p>
+        <LoaderSignature />
       </div>
     );
   }
@@ -1562,14 +1591,14 @@ export default function CreatorPage() {
 
         <aside className="space-y-4">
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#102943]/75 shadow-[0_18px_60px_rgba(2,12,27,0.22)] backdrop-blur-xl">
-            <div className="relative h-[150px] overflow-hidden">
+            <div className="relative aspect-[8/3] overflow-hidden">
               {banner ? (
                 <img src={banner} alt="" className="h-full w-full object-cover" />
               ) : (
                 <div className="h-full w-full bg-gradient-to-br from-[#253E70] via-[#253E70] to-[#0A2137]" />
               )}
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#102943] to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#102943]/90 via-transparent to-transparent" />
 
               <span className="absolute left-4 top-4 rounded-md bg-[#4D8AFF] px-2.5 py-1 text-[9px] font-semibold">
                 CREATOR
@@ -1756,9 +1785,7 @@ export default function CreatorPage() {
             <p className="mt-1 text-[10px] text-[#8EA4B8]">Scan & support instantly</p>
 
             <div className="mt-4 flex gap-4">
-              <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-white text-4xl text-black">
-                ▦
-              </div>
+              <SupportQr handle={handle} />
 
               <div>
                 <p className="text-[10px] font-semibold">UPI / Cards / Wallets</p>
@@ -1780,14 +1807,14 @@ export default function CreatorPage() {
 
       <div className="mx-auto max-w-[520px] md:max-w-3xl px-3 py-3 md:px-6 md:py-6 lg:hidden">
         <section className="overflow-hidden rounded-3xl border border-[#34536A] bg-[#102943]">
-          <div className="relative h-[190px] overflow-hidden">
+          <div className="relative aspect-[8/3] overflow-hidden">
             {banner ? (
               <img src={banner} alt="" className="h-full w-full object-cover" />
             ) : (
               <div className="h-full w-full bg-gradient-to-br from-[#253E70] via-[#253E70] to-[#0A2137]" />
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-[#102943] to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#102943]/90 via-transparent to-transparent" />
 
             <span className="absolute left-4 top-4 rounded-md bg-[#4D8AFF] px-2.5 py-1 text-[8px] font-semibold">
               CREATOR
@@ -1919,9 +1946,7 @@ export default function CreatorPage() {
           <p className="mt-1 text-[10px] text-[#8EA4B8]">Scan & support instantly</p>
 
           <div className="mt-4 flex gap-4">
-            <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-white text-4xl text-black">
-              ▦
-            </div>
+            <SupportQr handle={handle} />
 
             <div>
               <p className="text-[10px] font-semibold">UPI / Cards / Wallets</p>
@@ -2258,7 +2283,7 @@ export default function CreatorPage() {
                           </div>
                           <div>
                             <p className="text-xs font-semibold">{isRecording ? "Stop Recording" : "Record Voice"}</p>
-                            <p className="mt-1 text-[8px] text-[#8EA4B8]">{isRecording ? `${recordingSeconds}s / 60s` : "Maximum 60 seconds"}</p>
+                            <p className="mt-1 text-[8px] text-[#8EA4B8]">{isRecording ? `${recordingSeconds}s / ${audioLimit}s` : `Maximum ${audioLimit} seconds`}</p>
                           </div>
                         </div>
                       </button>
@@ -3014,5 +3039,28 @@ export default function CreatorPage() {
         <PoweredByLumvik />
       </footer>
     </main>
+  );
+}
+
+/** Real scan-to-support QR for the creator's pay link (/c/<username>). */
+function SupportQr({ handle }: { handle: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!handle || failed) {
+    return (
+      <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-white/20 px-2 text-center text-[9px] leading-tight text-[#8EA4B8]">
+        QR appears once the page is published
+      </div>
+    );
+  }
+  return (
+    <img
+      src={`/api/qr/${encodeURIComponent(handle)}?size=256`}
+      alt={`QR code to support @${handle}`}
+      width={96}
+      height={96}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="h-24 w-24 shrink-0 rounded-xl bg-white p-1.5"
+    />
   );
 }

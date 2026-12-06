@@ -74,12 +74,7 @@ export default function StreamLoader({
           </span>
         </p>
 
-        <p className="mt-8 text-[10px] tracking-[0.22em] text-[#475569]">
-          CRAFTED BY{" "}
-          <span style={{ fontFamily: 'Zodiak, "Iowan Old Style", Georgia, serif', letterSpacing: "0.04em" }} className="text-[#94A3B8]">
-            Lumvik Solutions
-          </span>
-        </p>
+        <LoaderSignature />
       </div>
 
       <style jsx global>{`
@@ -140,6 +135,26 @@ export default function StreamLoader({
           .ls-ring { opacity: 0.25; transform: translate(-50%, -50%) scale(0.5); }
         }
       `}</style>
+    </div>
+  );
+}
+
+/** "StreamLounge — Powered by Lumvik Solutions", shown under every loader. */
+export function LoaderSignature() {
+  return (
+    <div className="mt-9 flex flex-col items-center gap-1.5 text-center">
+      <p className="text-sm font-semibold tracking-[-0.01em] text-[#E2E8F0]">
+        Stream<span className="text-[#5EEAD4]">Lounge</span>
+      </p>
+      <p className="text-[10px] uppercase tracking-[0.22em] text-[#64748B]">
+        Powered by{" "}
+        <span
+          style={{ fontFamily: 'Zodiak, "Iowan Old Style", Georgia, serif', letterSpacing: "0.04em" }}
+          className="normal-case text-[11px] text-[#94A3B8]"
+        >
+          Lumvik Solutions
+        </span>
+      </p>
     </div>
   );
 }
