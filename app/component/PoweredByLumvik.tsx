@@ -6,8 +6,7 @@ import styles from "./PoweredByLumvik.module.css";
  *
  *  - "footer":  full signature band for the landing page footer — mark,
  *               wordmark, one-line studio statement, portfolio + contact links.
- *  - "credit":  a single refined line ("Designed & engineered by Lumvik
- *               Solutions · Our work") for public pages, auth and analytics.
+ *  - "credit":  a single refined line ("Made with Lumvik Solutions · Our work") for public pages, auth and analytics.
  *  - "sidebar": compact signature card for the dashboard sidebar.
  *
  * Every link opens in a new tab and carries UTM tags so Lumvik can see which
@@ -44,10 +43,10 @@ export default function PoweredByLumvik({
   if (variant === "footer") {
     return (
       <div className={[styles.band, className].filter(Boolean).join(" ")}>
-        <a href={LUMVIK_URL} {...ext} className={styles.signature} aria-label={`Designed and engineered by ${LUMVIK_NAME}`}>
+        <a href={LUMVIK_URL} {...ext} className={styles.signature} aria-label={`Made with ${LUMVIK_NAME}`}>
           <Mark size={44} />
           <span>
-            <span className={styles.eyebrow}>Designed &amp; engineered by</span>
+            <span className={styles.eyebrow}>Made with</span>
             <span className={`${styles.wordmark} ${styles.serif}`}>{LUMVIK_NAME}</span>
           </span>
         </a>
@@ -71,10 +70,10 @@ export default function PoweredByLumvik({
 
   if (variant === "sidebar") {
     return (
-      <a href={LUMVIK_WORK_URL} {...ext} className={[styles.sidebar, className].filter(Boolean).join(" ")} aria-label={`Crafted by ${LUMVIK_NAME} — view portfolio`}>
+      <a href={LUMVIK_WORK_URL} {...ext} className={[styles.sidebar, className].filter(Boolean).join(" ")} aria-label={`Made with ${LUMVIK_NAME} — view portfolio`}>
         <Mark size={30} />
         <span>
-          <span className={styles.eyebrow}>Crafted by</span>
+          <span className={styles.eyebrow}>Made with</span>
           <span className={`${styles.wordmark} ${styles.serif}`}>{LUMVIK_NAME}</span>
         </span>
         <span className={styles.sidebarArrow} aria-hidden="true">↗</span>
@@ -84,7 +83,7 @@ export default function PoweredByLumvik({
 
   return (
     <span className={[styles.credit, className].filter(Boolean).join(" ")}>
-      <span>Designed &amp; engineered by</span>
+      <span>Made with</span>
       <a href={LUMVIK_URL} {...ext} className={styles.creditLink}>
         <Mark size={20} />
         <span className={styles.serif}>{LUMVIK_NAME}</span>
