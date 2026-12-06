@@ -9,6 +9,7 @@ import { useParams } from "next/navigation";
 
 import { getBrowserClient } from "@/lib/platform/browser";
 
+import { LegalLinks } from "@/app/component/legal/LegalPage";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 type Profile = {
@@ -3036,6 +3037,7 @@ export default function CreatorPage() {
 
       <footer className="flex flex-col items-center gap-3 border-t border-[#34536A]/50 py-6 text-center">
         <p className="text-[10px] text-[#61758A]">ϟ StreamLounge</p>
+        <LegalLinks />
         <PoweredByLumvik />
       </footer>
     </main>

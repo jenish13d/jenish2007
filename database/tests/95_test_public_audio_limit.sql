@@ -39,3 +39,13 @@ UPDATE public.creator_interactions SET enabled = true
  WHERE creator_id = '11111111-1111-1111-1111-111111111111' AND interaction_type = 'audio';
 
 \echo 95_test_public_audio_limit OK
+
+-- 0018: reserved usernames are refused.
+DO $$ BEGIN
+  BEGIN
+    UPDATE public.creator_profiles SET username = 'Terms' WHERE id = '11111111-1111-1111-1111-111111111111';
+    RAISE EXCEPTION 'reserved username accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+END $$;
+\echo reserved_usernames OK

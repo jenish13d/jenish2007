@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LegalLinks } from "@/app/component/legal/LegalPage";
 import PoweredByLumvik from "@/app/component/PoweredByLumvik";
 
 const features = [
@@ -402,7 +403,8 @@ useEffect(() => {
         <div className="mx-auto max-w-7xl">
           <PoweredByLumvik variant="footer" />
         </div>
-        <p className="mx-auto mt-7 max-w-7xl text-xs text-white/30">
+        <LegalLinks className="mx-auto mt-7 max-w-7xl sm:justify-start" />
+        <p className="mx-auto mt-3 max-w-7xl text-xs text-white/30">
           © {new Date().getFullYear()} StreamLounge. All rights reserved.
         </p>
       </footer>
