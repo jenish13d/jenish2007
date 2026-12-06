@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [{ "type": "host", "value": "streamlounge-rho.vercel.app" }],
+      "destination": "https://streamlounge.in/$1",
+      "permanent": true
+    }
+  ]
 }
