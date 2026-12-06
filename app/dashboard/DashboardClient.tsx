@@ -240,7 +240,7 @@ const particles = [
   { left: "94%", top: "57%", size: 2, delay: "6s", duration: "8s" },
 ];
 
-const SITE_HOST = (process.env.NEXT_PUBLIC_APP_URL || "streamlounge-rho.vercel.app").replace(/^https?:\/\//, "").replace(/\/$/, "");
+const SITE_HOST = (process.env.NEXT_PUBLIC_APP_URL || "streamlounge.in").replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 export default function DashboardClient() {
   const supabase = getBrowserClient();

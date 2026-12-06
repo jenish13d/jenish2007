@@ -83,7 +83,7 @@ const PARTICLES = [
   { left: "93%", top: "16%", size: 2, delay: "1s", duration: "8.5s" },
 ];
 
-const SITE_HOST = (process.env.NEXT_PUBLIC_APP_URL || "streamlounge-rho.vercel.app").replace(/^https?:\/\//, "").replace(/\/$/, "");
+const SITE_HOST = (process.env.NEXT_PUBLIC_APP_URL || "streamlounge.in").replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 export default function CreatorPageClient() {
   const supabase = getBrowserClient();

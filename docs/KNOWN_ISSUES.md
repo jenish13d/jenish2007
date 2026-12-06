@@ -14,7 +14,7 @@ An honest list, current as of the Neon / Better Auth / Vercel Blob switch
 | Creator payouts | Razorpay Route approval, then `update public.platform_settings set payouts_enabled = true;` | Withdrawals are refused inside the database. |
 | Faster stickers + backup OBS voice | Free Cloudflare account → `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN` (Workers AI) | Stickers already work via Pollinations (keyless, rate-limited). OBS uses the browser's own voices; if OBS has none, the on-screen alert carries the message. |
 | Twitch / Kick connect | OAuth apps + keys | Not shown as available. YouTube account connection was removed on purpose (1 Dec); the channel link field remains. |
-| Custom domain | The client buys it and adds DNS records | Site runs on `streamlounge-rho.vercel.app`. |
+| Custom domain | Done 6 Dec 2026 | Site runs on `https://streamlounge.in` (GoDaddy DNS: two A records for @, CNAME www). Old `streamlounge-rho.vercel.app` pages redirect there; its `/api/*` stays live so old webhook/overlay URLs keep working. |
 | Email from a branded address | A domain verified in Resend | Mail is sent from `streamlounge.lumvik@gmail.com` (Gmail limit ~500/day). |
 
 ## 2. Content
