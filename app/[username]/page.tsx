@@ -1606,7 +1606,7 @@ export default function CreatorPage() {
             </div>
 
             <div className="px-4 pb-5">
-              <div className="-mt-10">
+              <div className="relative z-10 -mt-10">
                 <div className="relative h-[82px] w-[82px] overflow-hidden rounded-full border-4 border-[#102943] bg-[#173752] shadow-[0_0_30px_rgba(91,139,255,.35)]">
                   {avatar ? (
                     <img src={avatar} alt={name} className="h-full w-full object-cover" />
@@ -1822,7 +1822,7 @@ export default function CreatorPage() {
           </div>
 
           <div className="px-4 pb-5">
-            <div className="-mt-12 flex items-end justify-between">
+            <div className="relative z-10 -mt-12 flex items-end justify-between">
               <div className="h-24 w-24 overflow-hidden rounded-full border-4 border-[#102943] bg-[#173752] shadow-[0_0_30px_rgba(91,139,255,.35)]">
                 {avatar ? (
                   <img src={avatar} alt={name} className="h-full w-full object-cover" />
